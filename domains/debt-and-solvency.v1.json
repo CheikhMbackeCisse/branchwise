@@ -1,0 +1,185 @@
+{
+  "id": "debt-and-solvency",
+  "version": 1,
+  "title": "Debt and solvency",
+  "question": "Can I clear my debts before I run out of cash?",
+  "step": { "unit": "month", "horizon": 36, "order": "move_then_shock" },
+  "position_schema": {
+    "income": { "type": "money", "label": "Monthly income", "required": true },
+    "charges": { "type": "money", "label": "Monthly charges", "required": true },
+    "cash": { "type": "money", "label": "Cash on hand", "default": 0 },
+    "debts": {
+      "type": "list",
+      "label": "Debts",
+      "min": 1,
+      "max": 4,
+      "item": {
+        "name": { "type": "text", "label": "Name" },
+        "balance": { "type": "money", "label": "Balance", "required": true },
+        "rate": { "type": "rate", "label": "Annual rate", "default": 0 },
+        "minimum": { "type": "money", "label": "Monthly minimum", "required": true },
+        "variable": { "type": "boolean", "label": "Variable rate", "default": false }
+      }
+    }
+  },
+  "state": [
+    { "path": "cash", "bucket": 10000, "round": "down" },
+    { "path": "debts[].balance", "bucket": 10000, "round": "up" }
+  ],
+  "definitions": [
+    { "id": "minimum_due", "rule": "minimum_due", "params": ["d"], "value": "min(d.minimum, d.balance)" },
+    { "id": "minimums_due", "rule": "minimum_due", "value": "sum(debts, d => minimum_due(d))" },
+    { "id": "income_this_step", "rule": "income_drop", "value": "income - income * shock.income_drop.fraction * shock.income_drop.active" },
+    { "id": "charges_this_step", "rule": "unplanned_expense", "value": "charges + shock.unplanned_expense.amount * shock.unplanned_expense.active" },
+    { "id": "surplus", "rule": "surplus", "value": "income_this_step - charges_this_step - minimums_due" },
+    { "id": "rate_now", "rule": "variable_rate", "params": ["d"], "value": "d.rate + shock.rate_rise.points * min(1, shock.rate_rise.fired) * d.variable" },
+    { "id": "pay_minimums", "rule": "minimum_first", "effect": ["add(debts[].balance, -minimum_due(debts[]))"] },
+    { "id": "pay_extra", "rule": "no_negative", "params": ["amount", "by"], "effect": ["transfer(amount, cash, debts[].balance, by)"] },
+    { "id": "keep_surplus", "rule": "surplus", "effect": ["add(cash, surplus)"] }
+  ],
+  "goal": {
+    "id": "clear",
+    "label": "Debt free",
+    "rule": "debt_free",
+    "when": "every(debts, d => d.balance == 0) and cash >= 0"
+  },
+  "ruin": {
+    "id": "default",
+    "label": "Cannot pay the minimums",
+    "rule": "default_if",
+    "when": "cash + surplus < 0"
+  },
+  "moves": [
+    {
+      "id": "minimums_only",
+      "label": "Minimums only, bank the surplus",
+      "rule": "bank_surplus",
+      "effect": ["pay_minimums()", "keep_surplus()"]
+    },
+    {
+      "id": "target_highest_rate",
+      "label": "Minimums, then all surplus on the highest rate",
+      "rule": "highest_rate_first",
+      "effect": ["pay_minimums()", "pay_extra(max(0, surplus), d => rate_now(d))", "keep_surplus()"]
+    },
+    {
+      "id": "target_smallest",
+      "label": "Minimums, then all surplus on the smallest balance",
+      "rule": "smallest_first",
+      "effect": ["pay_minimums()", "pay_extra(max(0, surplus), d => -d.balance)", "keep_surplus()"]
+    },
+    {
+      "id": "hold_buffer",
+      "label": "Build the buffer to a target, then attack",
+      "rule": "buffer_then_attack",
+      "params": { "target_months": { "type": "int", "min": 0, "max": 6 } },
+      "effect": ["pay_minimums()", "pay_extra(max(0, surplus) * (cash >= target_months * charges), d => rate_now(d))", "keep_surplus()"]
+    }
+  ],
+  "adversary": {
+    "label": "the world",
+    "declared_by_user": true,
+    "shocks": [
+      {
+        "id": "income_drop",
+        "label": "Income drops",
+        "rule": "income_drop",
+        "times": { "default": 1, "max": 4 },
+        "lasts": { "default": 2, "max": 12 },
+        "from_step": { "default": 0 },
+        "params": { "fraction": { "type": "fraction", "default": 0.33, "max": 1 } }
+      },
+      {
+        "id": "unplanned_expense",
+        "label": "An expense you cannot avoid",
+        "rule": "unplanned_expense",
+        "times": { "default": 1, "max": 4 },
+        "lasts": { "default": 1, "max": 1 },
+        "from_step": { "default": 0 },
+        "params": { "amount": { "type": "money", "default": 0 } }
+      },
+      {
+        "id": "rate_rise",
+        "label": "A variable rate rises",
+        "rule": "rate_rise",
+        "times": { "default": 1, "max": 1 },
+        "lasts": { "default": 1, "max": 1 },
+        "from_step": { "default": 0 },
+        "params": { "points": { "type": "rate", "default": 0 } }
+      }
+    ]
+  },
+  "accrual": {
+    "rule": "accrual",
+    "effect": ["add(debts[].balance, debts[].balance * rate_now(debts[]) / 12)"]
+  },
+  "evaluation": {
+    "rule": "frontier_score",
+    "label": "How a plan still running at the horizon is scored",
+    "terms": [
+      { "id": "owed", "label": "still owed", "value": "sum(debts, d => d.balance)", "weight": -1 },
+      { "id": "reserve", "label": "cash kept", "value": "cash", "weight": 1 }
+    ]
+  },
+  "readings": {
+    "favourable": {
+      "label": "If nothing goes wrong",
+      "rule": "reading_favourable",
+      "verdict": {
+        "win": "Debt free in {steps} months, if nothing goes wrong.",
+        "ruin": "Default in month {steps}, even if nothing goes wrong.",
+        "frontier": "Still in debt after {steps} months, even if nothing goes wrong."
+      }
+    },
+    "typical": {
+      "label": "If each shock hits once, halfway through",
+      "rule": "reading_typical",
+      "verdict": {
+        "win": "Debt free in {steps} months, if each shock hits once halfway through.",
+        "ruin": "Default in month {steps}, if each shock hits once halfway through.",
+        "frontier": "Still in debt after {steps} months, if each shock hits once halfway through."
+      }
+    },
+    "guaranteed": {
+      "label": "Whatever the world does, within your limits",
+      "rule": "reading_guaranteed",
+      "verdict": {
+        "win": "Debt free in at most {steps} months, guaranteed.",
+        "ruin": "No guarantee exists within your limits. The worst timing forces a default by month {steps}.",
+        "frontier": "No guarantee exists within your limits. The worst timing leaves debt after {steps} months."
+      }
+    }
+  },
+  "adjustable": [
+    { "id": "income", "label": "monthly income", "rule": "smallest_change", "direction": "up", "granularity": 1000, "max": 200000 },
+    { "id": "charges", "label": "monthly charges", "rule": "smallest_change", "direction": "down", "granularity": 1000, "max": 200000 },
+    { "id": "horizon", "label": "months available", "rule": "smallest_change", "direction": "up", "granularity": 1, "max": 36 }
+  ],
+  "readout": {
+    "metric": { "of": "steps_to_goal", "label": "months", "rule": "debt_free" },
+    "tight_point": { "of": "cash", "take": "min", "label": "lowest the reserve gets", "rule": "lowest_reserve" }
+  },
+  "rules": [
+    { "id": "debt_free", "text": "you are done when every balance is zero and cash is not negative" },
+    { "id": "default_if", "text": "if cash plus this month's income cannot cover the charges and the minimums due, that is a default, and a default is absorbing" },
+    { "id": "minimum_due", "text": "the minimum due on a debt is its monthly minimum, or its balance if that is smaller" },
+    { "id": "minimum_first", "text": "a minimum is paid before any surplus is allocated" },
+    { "id": "surplus", "text": "the surplus is this month's income less this month's charges and the minimums due; whatever is not sent to a debt stays in cash" },
+    { "id": "no_negative", "text": "a balance cannot go below zero; overpayment carries to the next debt in the same order, and what no debt can take stays in cash" },
+    { "id": "accrual", "text": "interest accrues monthly on the remaining balance at the annual rate divided by twelve, rounded to the unit" },
+    { "id": "variable_rate", "text": "only a debt marked variable is affected by a rate rise, and the rise stays for the rest of the horizon" },
+    { "id": "bank_surplus", "text": "pay the minimums and keep the whole surplus in cash" },
+    { "id": "highest_rate_first", "text": "pay the minimums, then send the whole surplus to the debt with the highest current rate" },
+    { "id": "smallest_first", "text": "pay the minimums, then send the whole surplus to the debt with the smallest balance" },
+    { "id": "buffer_then_attack", "text": "pay the minimums; while cash at the start of the month is below the target number of months of charges, keep the surplus, otherwise send it to the highest current rate" },
+    { "id": "income_drop", "text": "income falls by the declared fraction for the declared number of months, up to the declared number of times" },
+    { "id": "unplanned_expense", "text": "an expense of the declared amount is added to one month's charges, up to the declared number of times" },
+    { "id": "rate_rise", "text": "the rate on every variable debt rises by the declared points, once, at or after the declared month" },
+    { "id": "frontier_score", "text": "a plan still running when time is up is scored by the cash it keeps minus what is still owed; this score ranks plans and never counts as reaching the goal" },
+    { "id": "reading_favourable", "text": "the same plan replayed with no shock at all; this is a projection" },
+    { "id": "reading_typical", "text": "the same plan replayed with each declared shock firing once, at the midpoint of the horizon; this is a projection" },
+    { "id": "reading_guaranteed", "text": "the same plan replayed against the worst timing of every declared shock; the table is solved on rounded values, cash down and balances up, so the month count is an upper bound; this is the guarantee" },
+    { "id": "smallest_change", "text": "the smallest change to one adjustable input, in its declared steps and within its declared maximum, that makes a guarantee exist" },
+    { "id": "lowest_reserve", "text": "the lowest level cash reaches at the end of any month along the plan" }
+  ]
+}

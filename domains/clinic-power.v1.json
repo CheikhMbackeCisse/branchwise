@@ -1,0 +1,164 @@
+{
+  "id": "clinic-power",
+  "version": 1,
+  "title": "Clinic power",
+  "question": "Can this panel and this battery keep the clinic's essential load running through every outage pattern I declare?",
+  "step": { "unit": "day", "horizon": 15, "order": "move_then_shock" },
+  "position_schema": {
+    "panel_wp": { "type": "int", "label": "Solar panel size in watts peak", "required": true, "min": 0, "max": 20000 },
+    "yield_wh_per_kwp": { "type": "int", "label": "Energy per kilowatt peak per clear day after losses, in watt hours", "required": true, "min": 0, "max": 8000 },
+    "battery_usable_wh": { "type": "int", "label": "Usable battery energy in watt hours", "required": true, "min": 0, "max": 100000 },
+    "charge_wh": { "type": "int", "label": "Battery charge now in watt hours", "required": true, "min": 0, "max": 100000 },
+    "day_load_wh": { "type": "int", "label": "Essential load in daylight, watt hours", "required": true, "min": 0, "max": 50000 },
+    "night_load_wh": { "type": "int", "label": "Essential load overnight, watt hours", "required": true, "min": 0, "max": 50000 },
+    "grid_wh": { "type": "int", "label": "Grid energy the clinic can draw on a normal day, watt hours", "default": 0, "min": 0, "max": 100000 },
+    "charge_limit_wh": { "type": "int", "label": "Most the battery can take in one day, watt hours", "required": true, "min": 0, "max": 100000 },
+    "efficiency_pct": { "type": "int", "label": "Share of energy that survives charging, percent", "default": 90, "min": 1, "max": 100 },
+    "days": { "type": "int", "label": "Days to cover", "required": true, "min": 1, "max": 14 }
+  },
+  "state": [
+    { "path": "charge_wh", "bucket": 500, "round": "down" },
+    { "path": "days", "bucket": 1, "round": "down" }
+  ],
+  "definitions": [
+    { "id": "solar_today", "rule": "solar_supply", "value": "panel_wp * yield_wh_per_kwp / 1000 * (100 - shock.overcast.loss_pct * shock.overcast.active) / 100" },
+    { "id": "grid_today", "rule": "grid_supply", "value": "grid_wh * (1 - shock.grid_out.active)" },
+    { "id": "load_today", "rule": "daylight_load", "value": "day_load_wh + shock.surge.extra_wh * shock.surge.active" },
+    { "id": "day_from_solar", "rule": "daylight_order", "value": "min(load_today, solar_today)" },
+    { "id": "day_from_grid", "rule": "daylight_order", "value": "min(load_today - day_from_solar, grid_today)" },
+    { "id": "day_from_battery", "rule": "daylight_order", "value": "load_today - day_from_solar - day_from_grid" },
+    { "id": "solar_spare", "rule": "spare_energy", "value": "solar_today - day_from_solar" },
+    { "id": "grid_spare", "rule": "spare_energy", "value": "grid_today - day_from_grid" },
+    { "id": "charge_from_solar", "rule": "charging", "value": "min(charge_limit_wh, solar_spare * efficiency_pct / 100)" },
+    { "id": "charge_from_both", "rule": "charging", "value": "min(charge_limit_wh, (solar_spare + grid_spare) * efficiency_pct / 100)" },
+    { "id": "settle", "rule": "overnight", "params": ["charge_in"], "effect": ["set(charge_wh, min(battery_usable_wh, charge_wh - day_from_battery + charge_in) - night_load_wh)"] },
+    { "id": "next_day", "rule": "day_count", "effect": ["add(days, -1)"] }
+  ],
+  "goal": {
+    "id": "covered",
+    "label": "Every day covered",
+    "rule": "covered_if",
+    "when": "days == 0 and charge_wh >= 0"
+  },
+  "ruin": {
+    "id": "blackout",
+    "label": "The essential load loses power",
+    "rule": "blackout_if",
+    "when": "charge_wh < 0 or day_from_battery > charge_wh"
+  },
+  "moves": [
+    {
+      "id": "solar_only",
+      "label": "Charge the battery from solar only",
+      "rule": "charge_solar_only",
+      "effect": ["settle(charge_from_solar)", "next_day()"]
+    },
+    {
+      "id": "grid_assist",
+      "label": "Charge the battery from solar and from the grid when it is up",
+      "rule": "charge_with_grid",
+      "effect": ["settle(charge_from_both)", "next_day()"]
+    }
+  ],
+  "adversary": {
+    "label": "the weather and the grid",
+    "declared_by_user": true,
+    "shocks": [
+      {
+        "id": "grid_out",
+        "label": "The grid is down",
+        "rule": "grid_outage",
+        "times": { "default": 2, "max": 4 },
+        "lasts": { "default": 2, "max": 5 },
+        "from_step": { "default": 0 },
+        "params": {}
+      },
+      {
+        "id": "overcast",
+        "label": "An overcast spell cuts the solar output",
+        "rule": "overcast_spell",
+        "times": { "default": 1, "max": 2 },
+        "lasts": { "default": 3, "max": 7 },
+        "from_step": { "default": 0 },
+        "params": { "loss_pct": { "type": "int", "default": 70, "min": 0, "max": 100 } }
+      },
+      {
+        "id": "surge",
+        "label": "Extra daylight load, such as an oxygen concentrator running",
+        "rule": "load_surge",
+        "times": { "default": 1, "max": 3 },
+        "lasts": { "default": 1, "max": 3 },
+        "from_step": { "default": 0 },
+        "params": { "extra_wh": { "type": "int", "default": 1500, "min": 0, "max": 20000 } }
+      }
+    ]
+  },
+  "evaluation": {
+    "rule": "frontier_score",
+    "label": "How a plan still running when time is up is scored",
+    "terms": [
+      { "id": "stored", "label": "energy left in the battery", "value": "charge_wh", "weight": 1 }
+    ]
+  },
+  "readings": {
+    "favourable": {
+      "label": "If nothing goes wrong",
+      "rule": "reading_favourable",
+      "verdict": {
+        "win": "The essential load stays on for all {steps} days, if nothing goes wrong.",
+        "ruin": "The essential load loses power on day {steps}, even if nothing goes wrong.",
+        "frontier": "The essential load is still running after {steps} days, even if nothing goes wrong."
+      }
+    },
+    "typical": {
+      "label": "If each event hits once, halfway through",
+      "rule": "reading_typical",
+      "verdict": {
+        "win": "The essential load stays on for all {steps} days, if each event hits once halfway through.",
+        "ruin": "The essential load loses power on day {steps}, if each event hits once halfway through.",
+        "frontier": "The essential load is still running after {steps} days, if each event hits once halfway through."
+      }
+    },
+    "guaranteed": {
+      "label": "Whatever the weather and the grid do, within your limits",
+      "rule": "reading_guaranteed",
+      "verdict": {
+        "win": "The essential load stays on, covered in at most {steps} days, guaranteed.",
+        "ruin": "No guarantee exists within your limits. The worst timing cuts the essential load by day {steps}.",
+        "frontier": "No guarantee exists within your limits. The worst timing leaves the cover open after {steps} days."
+      }
+    }
+  },
+  "adjustable": [
+    { "id": "panel_wp", "label": "solar panel size in watts", "rule": "smallest_change", "direction": "up", "granularity": 500, "max": 6000 },
+    { "id": "battery_usable_wh", "label": "usable battery energy in watt hours", "rule": "smallest_change", "direction": "up", "granularity": 1000, "max": 20000 },
+    { "id": "night_load_wh", "label": "overnight essential load in watt hours", "rule": "smallest_change", "direction": "down", "granularity": 100, "max": 1500 }
+  ],
+  "readout": {
+    "metric": { "of": "steps_to_goal", "label": "days", "rule": "covered_if" },
+    "tight_point": { "of": "charge_wh", "take": "min", "label": "lowest the battery gets, in watt hours", "rule": "lowest_charge" }
+  },
+  "rules": [
+    { "id": "covered_if", "text": "you are done when every day to cover has passed and the battery is not below empty after the last night" },
+    { "id": "blackout_if", "text": "the essential load loses power if the battery went below empty overnight, or if solar and grid together cannot carry the daylight load and the battery cannot make up the difference; a blackout is absorbing" },
+    { "id": "solar_supply", "text": "a clear day gives panel watts times the daily energy per kilowatt peak, divided by one thousand; an overcast spell removes its declared percent of that" },
+    { "id": "grid_supply", "text": "on a normal day the clinic can draw the declared grid energy; while the grid is down it draws none" },
+    { "id": "daylight_load", "text": "the daylight load is the declared essential daylight load, plus the declared extra while a surge is in force" },
+    { "id": "daylight_order", "text": "the daylight load is served by solar first, then by the grid, then by the battery" },
+    { "id": "spare_energy", "text": "solar or grid energy that the daylight load did not use is spare" },
+    { "id": "charging", "text": "spare energy reaches the battery after the declared charging loss, and no more than the declared daily charge limit" },
+    { "id": "overnight", "text": "the battery after the day is its charge, less the daylight draw, plus the charge taken in, capped at its usable energy; the overnight load then comes out of it, and solar and grid are taken to give nothing at night" },
+    { "id": "day_count", "text": "one day passes per step" },
+    { "id": "charge_solar_only", "text": "the battery takes only spare solar energy; the grid serves load directly but never charges" },
+    { "id": "charge_with_grid", "text": "the battery takes spare solar energy and spare grid energy" },
+    { "id": "grid_outage", "text": "the grid gives nothing for the declared number of days, up to the declared number of times" },
+    { "id": "overcast_spell", "text": "solar output falls by the declared percent for the declared number of days, up to the declared number of times" },
+    { "id": "load_surge", "text": "the daylight load rises by the declared watt hours for the declared number of days, up to the declared number of times" },
+    { "id": "frontier_score", "text": "a plan still running when time is up is scored by the energy left in the battery; this score ranks plans and never counts as reaching the goal" },
+    { "id": "reading_favourable", "text": "the same plan replayed with no event at all; this is a projection" },
+    { "id": "reading_typical", "text": "the same plan replayed with each declared event firing once, at the midpoint of the horizon; this is a projection" },
+    { "id": "reading_guaranteed", "text": "the same plan replayed against the worst timing of every declared event; the table is solved on battery charge rounded down to 500 watt hours, so the day count is an upper bound; this is the guarantee" },
+    { "id": "smallest_change", "text": "the smallest change to one adjustable input, in its declared steps and within its declared maximum, that makes a guarantee exist" },
+    { "id": "lowest_charge", "text": "the lowest level the battery charge reaches at the end of any day along the plan" }
+  ]
+}
