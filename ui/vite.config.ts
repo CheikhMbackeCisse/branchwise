@@ -11,6 +11,7 @@ const here = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 // offlineCache runs on `vite build` only and writes sw.js, which precaches the
 // whole build. The fonts come from the repository's public/ as woff2 files.
 export default defineConfig({
+  base: '/branchwise/',
   root: here('.'),
   envDir: '..',
   publicDir: here('../public'),
