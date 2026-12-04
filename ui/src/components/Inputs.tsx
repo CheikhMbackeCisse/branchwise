@@ -1,7 +1,8 @@
 /** "What I am solving with": the position and the declared shocks, read from the result's assumptions. */
 import type { ReactElement, ReactNode } from 'react'
 import type { Assumptions, DomainFile, FieldSpec, PositionItem, ScalarFieldSpec } from '../../../engine/types'
-import { amount, countWord, rate, stepUnit } from '../format'
+import { paramName } from '../domain/view'
+import { count, countWord, money, rate, stepUnit } from '../format'
 
 interface Cell {
   readonly key: string
@@ -12,9 +13,9 @@ interface Cell {
 
 function scalarText(spec: ScalarFieldSpec, v: unknown): string | null {
   if (typeof v !== 'number') return null
-  if (spec.type === 'money') return amount(v)
+  if (spec.type === 'money') return money(v)
   if (spec.type === 'rate' || spec.type === 'fraction') return rate(v)
-  if (spec.type === 'int') return String(v)
+  if (spec.type === 'int') return count(v)
   return null
 }
 
@@ -52,9 +53,10 @@ function shockLines(file: DomainFile, a: Assumptions): { id: string; body: React
     .filter((d) => d.times > 0)
     .map((d) => {
       const spec = file.adversary.shocks.find((s) => s.id === d.id)
+      // Each value travels with its parameter's name: a bare "70" says nothing.
       const params = Object.entries(d.params).map(([k, v]) => {
         const t = spec?.params[k]?.type
-        return t === 'money' ? amount(v) : t === 'rate' || t === 'fraction' ? rate(v) : String(v)
+        return { key: k, name: paramName(k), text: t === 'money' ? money(v) : t === 'rate' || t === 'fraction' ? rate(v) : count(v) }
       })
       return {
         id: d.id,
@@ -62,11 +64,11 @@ function shockLines(file: DomainFile, a: Assumptions): { id: string; body: React
           <>
             Shock allowed: {spec?.label ?? d.id}
             {params.map((p) => (
-              <span key={p}>
-                , <span className="mono">{p}</span>
+              <span key={p.key}>
+                , {p.name} <span className="mono">{p.text}</span>
               </span>
             ))}
-            , for <span className="mono">{d.lasts}</span> {stepUnit(file, d.lasts)}, at most {times(d.times)}.
+            , for <span className="mono">{count(d.lasts)}</span> {stepUnit(file, d.lasts)}, at most {times(d.times)}.
           </>
         ),
       }

@@ -7,7 +7,8 @@
  */
 export type TextJob = 'form' | 'prose'
 
-export type LlmFailure = 'nokey' | 'offline' | 'busy' | 'failed' | 'toolarge'
+/** 'invented' is the proxy's 422: the prose held a figure that is not in the result, and the guard dropped it. */
+export type LlmFailure = 'nokey' | 'offline' | 'busy' | 'failed' | 'toolarge' | 'invented'
 
 export type LlmReply =
   | { readonly ok: true; readonly text: string; readonly model?: string; readonly fellBack?: boolean }
@@ -39,6 +40,7 @@ function failureFor(status: number, retryAfter: string | null): LlmReply {
     return Number.isFinite(seconds) ? { ok: false, reason: 'busy', retryAfterSeconds: seconds } : { ok: false, reason: 'busy' }
   }
   if (status === 413) return { ok: false, reason: 'toolarge' }
+  if (status === 422) return { ok: false, reason: 'invented' }
   return { ok: false, reason: 'failed' }
 }
 
@@ -105,6 +107,8 @@ export function offlineNote(reason: LlmFailure, whatNext: string): string {
       return `The model is busy. ${whatNext}`
     case 'toolarge':
       return `That is too long for the model. ${whatNext}`
+    case 'invented':
+      return `The model wrote a figure that is not in the result, so its text was discarded. ${whatNext}`
     case 'failed':
       return `The model did not answer. ${whatNext}`
     case 'nokey':

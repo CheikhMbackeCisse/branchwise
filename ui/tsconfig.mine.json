@@ -1,5 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/main.tsx", "src/App.tsx", "src/Plain.tsx", "src/engine/**/*.ts", "src/domain/**/*.ts", "src/state/**/*.ts", "src/services/**/*.ts", "src/samples/**/*.ts", "tools/**/*.ts", "../engine/types.ts"],
+  "include": ["src/main.tsx", "src/App.tsx", "src/Plain.tsx", "src/engine/**/*.ts", "src/domain/**/*.ts", "src/state/**/*.ts", "src/services/**/*.ts", "src/samples/**/*.ts", "../engine/types.ts"],
   "exclude": ["src/llm/**", "tools/parked/**"]
 }
+

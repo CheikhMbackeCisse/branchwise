@@ -1,84 +1,163 @@
-import { useState } from 'react'
-import type { LoadedDomain, ReadingName, Result } from '../../../engine/types'
-import { ALL_TABS, TAB_LABELS } from '../state/types'
-import type { TabId } from '../state/types'
-import { Close, Export, Plus, Widen } from './Icons'
-import { AssumptionsTab, PlanTab, ReadingsTab, RulesTab } from './PanelTabs'
+/**
+ * The side panel: the zone title "Overview" with export, widen and close,
+ * then the tab strip, then the content of the selected tab. One thing per
+ * tab. Tabs close with an x; the plus opens one.
+ */
+import { useCallback, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
+import { useDismiss } from '../hooks'
+import { Close, Export, SmallPlus, TabClose, Widen } from './Icons'
 
-interface Props {
-  readonly tabs: readonly TabId[]
-  readonly active: TabId | null
-  readonly result: Result | null
-  readonly domain: LoadedDomain | undefined
-  readonly seed: number | null
-  readonly stance: ReadingName
-  readonly ruleLine: number | null
-  readonly onSelect: (t: TabId) => void
-  readonly onCloseTab: (t: TabId) => void
-  readonly onAddTab: (t: TabId) => void
-  readonly onOpenRule: (line: number) => void
-  readonly onClosePanel: () => void
-  readonly onWiden: () => void
-  readonly onExport: () => void
-  readonly canExport: boolean
+export interface TabKind {
+  readonly id: string
+  readonly label: string
 }
 
-export function SidePanel(p: Props) {
-  const [menu, setMenu] = useState(false)
-  const closed = ALL_TABS.filter((t) => !p.tabs.includes(t))
-  const common = { result: p.result, domain: p.domain, seed: p.seed, onOpenRule: p.onOpenRule }
+export interface SidePanelProps {
+  readonly kinds: readonly TabKind[]
+  readonly open: readonly string[]
+  readonly active: string | null
+  readonly onActivate: (id: string) => void
+  readonly onCloseTab: (id: string) => void
+  readonly onOpenTab: (id: string) => void
+  /** Absent disables the control: there is nothing to export yet. */
+  readonly onExport?: (() => void) | undefined
+  readonly onClose: () => void
+  /** Desktop only. Absent hides the control. */
+  readonly widen?: { readonly on: boolean; readonly label: string; readonly toggle: () => void } | undefined
+  readonly children: ReactNode
+}
+
+export function SidePanel(p: SidePanelProps): ReactElement {
+  const strip = useRef<HTMLDivElement>(null)
+  const label = (id: string) => p.kinds.find((k) => k.id === id)?.label ?? id
+
+  const onKey = (e: KeyboardEvent, id: string) => {
+    const i = p.open.indexOf(id)
+    let next: string | undefined
+    if (e.key === 'ArrowRight') next = p.open[(i + 1) % p.open.length]
+    else if (e.key === 'ArrowLeft') next = p.open[(i + p.open.length - 1) % p.open.length]
+    else if (e.key === 'Home') next = p.open[0]
+    else if (e.key === 'End') next = p.open[p.open.length - 1]
+    else if (e.key === 'Delete') {
+      e.preventDefault()
+      p.onCloseTab(id)
+      return
+    }
+    if (next === undefined) return
+    e.preventDefault()
+    p.onActivate(next)
+    strip.current?.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus()
+  }
 
   return (
-    <>
-      <div className="phead">
-        <span className="ptitle">Overview</span>
-        <div className="tools">
-          <button type="button" className="ico" aria-label="Export a report" disabled={!p.canExport} onClick={p.onExport}><Export /></button>
-          <button type="button" className="ico" aria-label="Widen this panel" onClick={p.onWiden}><Widen /></button>
-          <button type="button" className="ico" aria-label="Close this panel" onClick={p.onClosePanel}><Close /></button>
+    <section className="panel" aria-label="Overview">
+      <div className="panel-head">
+        <span className="panel-title">Overview</span>
+        <div className="panel-controls">
+          <button
+            type="button"
+            className="ico"
+            aria-label="Export a report"
+            title="Export a report"
+            disabled={p.onExport === undefined}
+            onClick={p.onExport}
+          >
+            <Export />
+          </button>
+          {p.widen !== undefined && (
+            <button type="button" className="ico" aria-label={p.widen.label} title={p.widen.label} aria-pressed={p.widen.on} onClick={p.widen.toggle}>
+              <Widen narrow={p.widen.on} />
+            </button>
+          )}
+          <button type="button" className="ico" aria-label="Close this panel" title="Close this panel" onClick={p.onClose}>
+            <Close />
+          </button>
         </div>
       </div>
 
-      <div className="tabs" role="tablist">
-        {p.tabs.map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={p.active === t} className={`tab${p.active === t ? ' active' : ''}`} onClick={() => p.onSelect(t)}>
-            {TAB_LABELS[t]}
-            <span
-              className="x"
-              role="button"
-              tabIndex={0}
-              aria-label={`Close ${TAB_LABELS[t]}`}
-              onClick={(e) => { e.stopPropagation(); p.onCloseTab(t) }}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); p.onCloseTab(t) } }}
-            >
-              <Close size={13} color={p.active === t ? '#5B6B64' : '#8A948F'} />
-            </span>
-          </button>
-        ))}
-        <div className="tabmenu">
-          <button type="button" className="tab" style={{ paddingLeft: 9, paddingRight: 9 }} aria-label="New tab" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-            <Plus size={14} color="#5B6B64" width={1.6} />
-          </button>
+      <div className="tabs-row">
+        <div ref={strip} className="tabs" role="tablist" aria-label="Overview tabs">
+          {p.open.map((id) => {
+            const selected = id === p.active
+            return (
+              <div key={id} className={`tab${selected ? ' tab-on' : ''}`}>
+                <button
+                  type="button"
+                  role="tab"
+                  id={`tab-${id}`}
+                  data-tab={id}
+                  aria-selected={selected}
+                  aria-controls="panel-body"
+                  tabIndex={selected ? 0 : -1}
+                  className="tab-label"
+                  onClick={() => p.onActivate(id)}
+                  onKeyDown={(e) => onKey(e, id)}
+                >
+                  {label(id)}
+                </button>
+                <button type="button" className="tab-x" aria-label={`Close ${label(id)}`} tabIndex={selected ? 0 : -1} onClick={() => p.onCloseTab(id)}>
+                  <TabClose colour={selected ? '#5B6B64' : '#8A948F'} />
+                </button>
+              </div>
+            )
+          })}
         </div>
+        <NewTab kinds={p.kinds} open={p.open} onOpen={p.onOpenTab} />
       </div>
-      {menu && (
-        <div style={{ position: 'relative' }}>
-          <div className="menu" role="menu" style={{ right: 14, top: 4 }}>
-            {closed.length === 0 && <div className="caption" style={{ padding: '8px 10px' }}>Every tab is open.</div>}
-            {closed.map((t) => (
-              <button key={t} type="button" role="menuitem" onClick={() => { p.onAddTab(t); setMenu(false) }}>{TAB_LABELS[t]}</button>
-            ))}
-          </div>
+
+      <div
+        id="panel-body"
+        className="scroll panel-body"
+        role={p.active === null ? undefined : 'tabpanel'}
+        aria-labelledby={p.active === null ? undefined : `tab-${p.active}`}
+      >
+        {p.active === null ? <p className="panel-empty">No tab is open. The plus opens one.</p> : p.children}
+      </div>
+    </section>
+  )
+}
+
+function NewTab({ kinds, open, onOpen }: { kinds: readonly TabKind[]; open: readonly string[]; onOpen: (id: string) => void }): ReactElement {
+  const [shown, setShown] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => setShown(false), [])
+  const refs = useRef([button, menu]).current
+  useDismiss(shown, close, refs)
+
+  return (
+    <div className="newtab">
+      <button
+        ref={button}
+        type="button"
+        className="tab-plus"
+        aria-label="New tab"
+        title="New tab"
+        aria-haspopup="menu"
+        aria-expanded={shown}
+        onClick={() => setShown((s) => !s)}
+      >
+        <SmallPlus size={14} colour="#5B6B64" weight={1.6} />
+      </button>
+      {shown && (
+        <div ref={menu} className="popover newtab-menu" role="menu" aria-label="Open a tab">
+          {kinds.map((k) => (
+            <button
+              key={k.id}
+              type="button"
+              role="menuitem"
+              className="menu"
+              onClick={() => {
+                onOpen(k.id)
+                setShown(false)
+              }}
+            >
+              <span className="menu-label">{k.label}</span>
+              {open.includes(k.id) && <span className="menu-extra">open</span>}
+            </button>
+          ))}
         </div>
       )}
-
-      <div className="pbody scroll" role="tabpanel">
-        {p.active === null && <p className="secondary">No tab is open. Use the plus to open one.</p>}
-        {p.active === 'plan' && <PlanTab {...common} stance={p.stance} />}
-        {p.active === 'readings' && <ReadingsTab {...common} />}
-        {p.active === 'assumptions' && <AssumptionsTab {...common} />}
-        {p.active === 'rules' && <RulesTab domain={p.domain} line={p.ruleLine} />}
-      </div>
-    </>
+    </div>
   )
 }

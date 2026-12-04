@@ -3,9 +3,13 @@
  * values the engine's parsers read. Everything the user types stays text until
  * the engine's parsers read it. A rate or fraction is typed as a percentage
  * and converted by moving the decimal point in the text, never through a float.
+ * Money is typed the way a person writes it (15000, 15 000, 15,000.50) and
+ * converted to the smallest unit in money.ts, also on the text.
  */
 import type { LoadedDomain, ScalarFieldSpec } from '../../../engine/types'
 import { decimalToPercent, percentToDecimal } from '../domain/format'
+import { MONEY_PLACES } from '../format'
+import { minorToMoneyText, moneyTextToMinor } from './money'
 import type { RawForm } from '../engine/protocol'
 
 export type ItemRow = Record<string, string | boolean>
@@ -27,12 +31,14 @@ function scalarInitial(spec: ScalarFieldSpec): string | boolean {
   if (spec.type === 'boolean') return typeof spec.default === 'boolean' ? spec.default : false
   if (spec.default === undefined) return ''
   if (spec.type === 'rate' || spec.type === 'fraction') return decimalToPercent(spec.default as number)
+  if (spec.type === 'money' && typeof spec.default === 'number') return minorToMoneyText(spec.default, MONEY_PLACES)
   return String(spec.default)
 }
 
 function paramInitial(p: ParamLike): string {
   if (p.default === undefined) return ''
-  return p.type === 'rate' || p.type === 'fraction' ? decimalToPercent(p.default) : String(p.default)
+  if (p.type === 'rate' || p.type === 'fraction') return decimalToPercent(p.default)
+  return p.type === 'money' ? minorToMoneyText(p.default, MONEY_PLACES) : String(p.default)
 }
 
 export function blankItem(domain: LoadedDomain, listName: string): ItemRow {
@@ -72,12 +78,14 @@ function rawScalar(spec: ScalarFieldSpec, v: string | boolean): unknown {
   if (spec.type === 'text') return text
   if (text.trim() === '') return undefined
   if (spec.type === 'rate' || spec.type === 'fraction') return percentToDecimal(text) ?? text.trim()
+  if (spec.type === 'money') return moneyTextToMinor(text, MONEY_PLACES) ?? text.trim()
   return plainNumber(text)
 }
 
 function rawParam(p: ParamLike, text: string): unknown {
   if (text.trim() === '') return undefined
   if (p.type === 'rate' || p.type === 'fraction') return percentToDecimal(text) ?? text.trim()
+  if (p.type === 'money') return moneyTextToMinor(text, MONEY_PLACES) ?? text.trim()
   return plainNumber(text)
 }
 
@@ -118,6 +126,7 @@ function scalarFromRaw(spec: ScalarFieldSpec, v: unknown): string | boolean {
   if (spec.type === 'boolean') return v === true
   if (v === undefined || v === null) return scalarInitial(spec)
   if (spec.type === 'rate' || spec.type === 'fraction') return decimalToPercent(typeof v === 'number' ? v : String(v))
+  if (spec.type === 'money' && typeof v === 'number') return minorToMoneyText(v, MONEY_PLACES)
   return String(v)
 }
 
@@ -148,7 +157,10 @@ export function fromRaw(domain: LoadedDomain, raw: RawForm): FormState {
     if (g.from_step !== undefined) s.from_step = String(g.from_step)
     for (const [k, p] of Object.entries(sh.params)) {
       const x = g.params?.[k]
-      if (x !== undefined) s.params[k] = p.type === 'rate' || p.type === 'fraction' ? decimalToPercent(typeof x === 'number' ? x : String(x)) : String(x)
+      if (x === undefined) continue
+      if (p.type === 'rate' || p.type === 'fraction') s.params[k] = decimalToPercent(typeof x === 'number' ? x : String(x))
+      else if (p.type === 'money' && typeof x === 'number') s.params[k] = minorToMoneyText(x, MONEY_PLACES)
+      else s.params[k] = String(x)
     }
   }
   return base

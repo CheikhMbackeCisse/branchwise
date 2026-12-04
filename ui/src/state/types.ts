@@ -1,5 +1,5 @@
-import type { LoadedDomain, Result } from '../../../engine/types'
-import type { RawForm } from '../engine/protocol'
+import type { LoadedDomain, Result, Strategy } from '../../../engine/types'
+import type { RawForm, Replay } from '../engine/protocol'
 import type { ExplainReply } from '../services/model'
 import type { FormState } from './formState'
 
@@ -30,7 +30,17 @@ export type Message =
       readonly fromSample: boolean
       readonly explain: ExplainReply | null
     }
-
+  | {
+      /** The user's own strategy, replayed by the engine. See Replay in engine/protocol.ts. */
+      readonly kind: 'refutation'
+      readonly id: number
+      readonly domainId: string
+      readonly raw: RawForm
+      readonly strategy: Strategy
+      readonly replay: Replay
+      readonly seed: number
+    }
+  | { readonly kind: 'replaying'; readonly id: number; readonly label: string }
 export interface Thread {
   readonly id: number
   readonly title: string

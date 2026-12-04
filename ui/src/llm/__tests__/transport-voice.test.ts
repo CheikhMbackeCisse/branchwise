@@ -12,6 +12,7 @@ describe('http transport', () => {
       [503, 'nokey', 'nokey'],
       [429, 'busy', 'busy'],
       [413, 'toolarge', 'toolarge'],
+      [422, 'invented', 'invented'],
       [502, 'failed', 'failed'],
       [404, '<html>', 'failed'],
     ]

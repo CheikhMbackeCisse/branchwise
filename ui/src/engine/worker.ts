@@ -3,7 +3,7 @@
  * The engine runs here and nowhere else. The main thread sends text and raw
  * form values and receives plain data back.
  */
-import type { DomainIssue, LoadedDomain } from '../../../engine/types'
+import type { DomainIssue, Figure, LoadedDomain, Reading } from '../../../engine/types'
 import { DomainError, engine } from '../../../engine/src/index'
 import type { DomainEntry, FromWorker, LoadFailure, ToWorker } from './protocol'
 
@@ -57,6 +57,25 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
       const issues = issuesOf(e)
       if (issues === null) throw e
       send({ type: 'issues', id: m.id, where: 'shocks', issues })
+      return
+    }
+    if (m.type === 'refute') {
+      // The user's strategy against every line the declared limits allow.
+      const result = engine.solve({ domain, position, shocks, seed: m.seed, mode: 'replay', strategy: m.strategy })
+      // Its favourable reading. When the strategy survives every line, the
+      // result already carries it. Otherwise the engine replays the same
+      // strategy with every shock's budget at zero, which is the favourable
+      // reading's own definition: no shock fires. Only that reading is kept.
+      let calm: Reading | null = null
+      let calmFailsAt: Figure | null = null
+      if (result.kind === 'guaranteed') calm = result.readings.favourable
+      else if (result.kind === 'refuted') {
+        const quiet = shocks.map((s) => ({ ...s, times: 0 }))
+        const r = engine.solve({ domain, position, shocks: quiet, seed: m.seed, mode: 'replay', strategy: m.strategy })
+        if (r.kind === 'guaranteed') calm = r.readings.favourable
+        else if (r.kind === 'refuted') calmFailsAt = r.failsAt
+      }
+      send({ type: 'replayed', id: m.id, replay: { result, calm, calmFailsAt } })
       return
     }
     const result = engine.solve({

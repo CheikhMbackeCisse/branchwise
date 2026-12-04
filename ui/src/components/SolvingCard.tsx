@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { groupInt } from '../domain/format'
+import { count } from '../format'
 
 /**
  * The only thing between the user and a frozen screen on a large position.
  * The count is the engine's own: it is reported by the solver through its
- * progress callback, and nothing here estimates or smooths it.
+ * progress callback, and nothing here estimates or smooths it. It is written
+ * with formatFigure (through count), like every other figure on screen.
  */
 export function SolvingCard({ states, startedAt, onCancel }: { states: number; startedAt: number; onCancel: () => void }) {
   const [now, setNow] = useState(() => performance.now())
@@ -17,7 +18,7 @@ export function SolvingCard({ states, startedAt, onCancel }: { states: number; s
     <div className="formcard progress" role="status" aria-live="polite" style={{ marginBottom: 18 }}>
       <h3>Solving in your browser</h3>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, margin: '10px 0 2px', flexWrap: 'wrap' }}>
-        <span className="mono count">{groupInt(states)}</span>
+        <span className="mono count">{count(states)}</span>
         <span className="secondary">states searched</span>
       </div>
       <p className="caption">

@@ -1,5 +1,11 @@
-import type { DomainIssue, Result } from '../../../engine/types'
-import type { DomainEntry, DomainSource, FromWorker, LoadFailure, RawForm, ToWorker } from './protocol'
+import type { DomainIssue, Result, Strategy } from '../../../engine/types'
+import type { DomainEntry, DomainSource, FromWorker, LoadFailure, RawForm, Replay, ToWorker } from './protocol'
+
+export type RefuteOutcome =
+  | { readonly kind: 'replay'; readonly replay: Replay }
+  | { readonly kind: 'issues'; readonly where: 'position' | 'shocks'; readonly issues: readonly DomainIssue[] }
+  | { readonly kind: 'failed'; readonly message: string }
+  | { readonly kind: 'cancelled' }
 
 export interface SolveHandlers {
   onProgress(p: { step: number; states: number }): void
@@ -71,6 +77,24 @@ export class EngineClient {
     })
   }
 
+  /** Replays the user's own strategy. See Replay in protocol.ts for what comes back. */
+  refute(domainId: string, form: RawForm, seed: number, strategy: Strategy): Promise<RefuteOutcome> {
+    const id = this.next++
+    return new Promise((resolve) => {
+      const finish = (o: RefuteOutcome) => {
+        this.pending.delete(id)
+        this.cancelActive = null
+        resolve(o)
+      }
+      this.cancelActive = () => finish({ kind: 'cancelled' })
+      this.pending.set(id, (m) => {
+        if (m.type === 'replayed') finish({ kind: 'replay', replay: m.replay })
+        else if (m.type === 'issues') finish({ kind: 'issues', where: m.where, issues: m.issues })
+        else if (m.type === 'failed') finish({ kind: 'failed', message: m.message })
+      })
+      this.post({ type: 'refute', id, domainId, form, seed, strategy })
+    })
+  }
   /** Stops the running solve. The worker is replaced and the domains are loaded into it again. */
   cancel(): void {
     if (this.cancelActive === null) return

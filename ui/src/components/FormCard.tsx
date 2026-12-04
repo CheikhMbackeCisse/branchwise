@@ -1,6 +1,9 @@
 import type { LoadedDomain, ScalarFieldSpec } from '../../../engine/types'
 import type { FormState, ItemRow } from '../state/formState'
 import { blankItem } from '../state/formState'
+import { minorToMoneyText } from '../state/money'
+import { paramName } from '../domain/view'
+import { MONEY_PLACES } from '../format'
 import { Plus, Close } from './Icons'
 
 interface Props {
@@ -43,7 +46,7 @@ function Scalar({
       <div className="field">
         <span className="lab">{spec.label}</span>
         <label className="check">
-          <input type="checkbox" checked={value === true} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+          <input id={id} type="checkbox" checked={value === true} disabled={disabled} aria-label={spec.label} onChange={(e) => onChange(e.target.checked)} />
           <span>{value === true ? 'Yes' : 'No'}</span>
         </label>
         {error !== undefined && <div className="err">{error}</div>}
@@ -51,8 +54,10 @@ function Scalar({
     )
   }
   const pct = spec.type === 'rate' || spec.type === 'fraction'
+  // Bounds are in the file's units: money in the smallest unit, shown as a person writes it.
+  const bound = (n: number) => (spec.type === 'money' ? minorToMoneyText(n, MONEY_PLACES) : String(n))
   const hint = spec.min !== undefined || spec.max !== undefined
-    ? [spec.min !== undefined ? `from ${spec.min}` : '', spec.max !== undefined ? `to ${spec.max}` : ''].filter(Boolean).join(' ')
+    ? [spec.min !== undefined ? `from ${bound(spec.min)}` : '', spec.max !== undefined ? `to ${bound(spec.max)}` : ''].filter(Boolean).join(' ')
     : ''
   return (
     <div className={`field${error !== undefined ? ' bad' : ''}`}>
@@ -190,7 +195,7 @@ export function FormCard(p: Props) {
                     const err = issues[`${sh.id}.params.${k}`]
                     return (
                       <div key={k} className={`field${err !== undefined ? ' bad' : ''}`}>
-                        <label htmlFor={`s-${sh.id}-p-${k}`}>{k.replace(/_/g, ' ')}</label>
+                        <label htmlFor={`s-${sh.id}-p-${k}`}>{paramName(k)}</label>
                         <div className="suffix">
                           <input
                             id={`s-${sh.id}-p-${k}`}

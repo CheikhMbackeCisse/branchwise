@@ -31,6 +31,8 @@
   --navy-soft: #CBDCE8;      /* a phase that builds cash, as a fill */
   --orange-soft: #FAEFDD;    /* the shock window behind the chart line */
   --composer-top: #FAFBFA;   /* the follow up question above the composer */
+  --projected: #98A39E;      /* the headline figure of a projection, beside the proved one */
+  --scrim: rgba(21, 32, 27, 0.35); /* behind the drawer under 900px, ink at 35% */
 
   --radius-control: 8px;
   --radius-panel: 13px;

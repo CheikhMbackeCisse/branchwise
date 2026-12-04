@@ -158,3 +158,9 @@ fails if the bucketed root value is better for the user than the exact one.
   against every adversary line on exact values is the stronger check and is
   not written.
 - Properties 1 to 4 are unchanged: they still run on generated games only.
+
+## Future work: sweep over one adjustable field
+
+A sweep (a real solve at each point from the current value, in steps of `granularity`, up to `max`, boundary reported as the last point that holds) fits on top of `solve` with no solver change; clinic `panel_wp` gives exactly 12 points (500 up to 6000).
+Each sweep figure needs its own rule: `smallest_change` describes the cut inverse solver, and adding a `sweep` entry to `rules` changes both domain digests and invalidates the three precomputed samples, so they must be regenerated in the same change.
+A sweep over a debt's rate is not possible as the files stand: `rate` is a field of a `debts` list item, and `adjustable` only takes scalar position fields (or `horizon`); the debt file's adjustable fields are `income`, `charges` and `horizon`.

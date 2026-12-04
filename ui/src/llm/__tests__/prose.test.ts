@@ -60,6 +60,7 @@ describe('explain falls back without losing the result', () => {
     ['no network', { text: { ok: false, reason: 'offline' } }, /model is off/],
     ['rate limit', { text: { ok: false, reason: 'busy', retryAfterSeconds: 3 } }, /model is busy/],
     ['a failed call', { text: { ok: false, reason: 'failed' } }, /did not answer/],
+    ['the proxy guard dropped the prose', { text: { ok: false, reason: 'invented' } }, /figure that is not in the result/],
   ]
   for (const [name, script, note] of cases) {
     it(`${name}: template and one line`, async () => {

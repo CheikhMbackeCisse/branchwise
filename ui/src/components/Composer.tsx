@@ -20,12 +20,17 @@ export interface ComposerProps {
   readonly stance: ReadingName
   readonly onStance: (s: ReadingName) => void
   readonly onSend: (text: string, files: readonly File[]) => void
+  /** True while a solve runs or the rules are loading: sending is held. */
+  readonly busy: boolean
+  readonly placeholder: string
   readonly dictating: boolean
   readonly onDictate: () => void
   readonly followUp?: FollowUp | undefined
   readonly onFollowUp?: (answer: string) => void
   /** One line above the field, for example why dictation is unavailable. */
   readonly note?: string | undefined
+  /** Words from a voice note. Each new id is added to the field as editable text. */
+  readonly heard?: { readonly id: number; readonly text: string } | null
 }
 
 export function Composer(p: ComposerProps): ReactElement {
@@ -35,6 +40,16 @@ export function Composer(p: ComposerProps): ReactElement {
   const area = useRef<HTMLTextAreaElement>(null)
   const picker = useRef<HTMLInputElement>(null)
 
+  const heardId = p.heard?.id
+  useEffect(() => {
+    const words = p.heard?.text
+    if (words === undefined) return
+    setText((t) => (t.trim() === '' ? words : `${t.trimEnd()} ${words}`))
+    area.current?.focus()
+    // Only a new voice note adds text.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heardId])
+
   useEffect(() => {
     const el = area.current
     if (el === null) return
@@ -42,7 +57,7 @@ export function Composer(p: ComposerProps): ReactElement {
     el.style.height = `${Math.min(el.scrollHeight, 200)}px`
   }, [text])
 
-  const canSend = text.trim() !== '' || files.length > 0
+  const canSend = !p.busy && (text.trim() !== '' || files.length > 0)
   const send = () => {
     if (!canSend) return
     p.onSend(text.trim(), files)
@@ -102,7 +117,7 @@ export function Composer(p: ComposerProps): ReactElement {
           ref={area}
           className="composer-field"
           rows={1}
-          placeholder="Change a number, or ask what happens if"
+          placeholder={p.placeholder}
           aria-label="Message"
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -159,7 +174,8 @@ function StanceMenu({ file, stance, onStance }: { file: DomainFile; stance: Read
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const close = useCallback(() => setOpen(false), [])
-  useDismiss(open, close, [button, menu])
+  const refs = useRef([button, menu]).current
+  useDismiss(open, close, refs)
   useEffect(() => {
     if (open) menu.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
   }, [open])

@@ -14,11 +14,19 @@ export function refTitle(domain: LoadedDomain | undefined, ref: Ref): string {
   return rule === undefined ? `${ref.rule}, line ${ref.line}` : `${ref.rule}, line ${ref.line}: ${rule.text}`
 }
 
+/**
+ * The name of a move or shock parameter, from its key in the domain file:
+ * "loss_pct" is shown as "loss pct". The format gives parameters no label,
+ * so the key is the only name the file holds. A value is never shown without it.
+ */
+export function paramName(key: string): string {
+  return key.replace(/_/g, ' ')
+}
 export function moveLabel(domain: LoadedDomain, move: UserMove): string {
   const m = domain.file.moves.find((x) => x.id === move.id)
   const base = m === undefined ? move.id : m.label
   const params = Object.entries(move.params)
-  return params.length === 0 ? base : `${base} (${params.map(([k, v]) => `${k.replace(/_/g, ' ')} ${v}`).join(', ')})`
+  return params.length === 0 ? base : `${base} (${params.map(([k, v]) => `${paramName(k)} ${v}`).join(', ')})`
 }
 
 export function shockLabel(domain: LoadedDomain, id: string): string {
