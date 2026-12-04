@@ -2,6 +2,8 @@
 
 ![Branchwise workspace on desktop](ui-reference/workspace-desktop.png)
 
+Live demo: https://cheikhmbackecisse.github.io/branchwise/ . The hosted demo runs with the language model off, because a static host has no place to keep an API key; the three sample scenarios and the solver run there with no network.
+
 ## Check the claims yourself
 
 Needs Node 20 or later. From a fresh clone:
