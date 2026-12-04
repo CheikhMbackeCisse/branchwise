@@ -1,4 +1,4 @@
-# Boundwise: Tasks
+# Branchwise: Tasks
 
 The contract is `engine/types.ts`. Where `design.md` disagrees with it (alpha
 beta, transposition table, node budget, median reading, declared rule lines),

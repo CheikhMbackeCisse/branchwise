@@ -132,7 +132,7 @@ describe('with the network on, installing', () => {
     expect(scope.network.calls.sort()).toEqual(manifest.files.map((f) => `${ORIGIN}/${f}`).sort())
     const [name, ...others] = await scope.caches.keys()
     expect(others).toEqual([])
-    expect(name).toBe(`boundwise-precache-${manifest.version}`)
+    expect(name).toBe(`branchwise-precache-${manifest.version}`)
     expect((await scope.caches.open(name!)).entries.size).toBe(manifest.files.length)
     expect(scope.claimed()).toBe(1)
   })
@@ -159,11 +159,11 @@ describe('with the network on, installing', () => {
   it('removes the caches of older builds on activate, and leaves caches it does not own', async () => {
     const network = networkServing(dist)
     const scope = loadServiceWorker(readFileSync(join(dist, SW_FILE), 'utf8'), network)
-    await scope.caches.open('boundwise-precache-0000000000000000')
+    await scope.caches.open('branchwise-precache-0000000000000000')
     await scope.caches.open('someone-else')
     await scope.install()
     await scope.activate()
-    expect((await scope.caches.keys()).sort()).toEqual([`boundwise-precache-${manifestFor(dist).version}`, 'someone-else'].sort())
+    expect((await scope.caches.keys()).sort()).toEqual([`branchwise-precache-${manifestFor(dist).version}`, 'someone-else'].sort())
   })
 })
 

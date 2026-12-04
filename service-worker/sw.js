@@ -1,5 +1,5 @@
 /*
- * Boundwise service worker. The build writes this file to sw.js with the
+ * Branchwise service worker. The build writes this file to sw.js with the
  * precache manifest filled in (service-worker/plugin.ts). Do not register the
  * template itself.
  *
@@ -19,7 +19,7 @@
  */
 const MANIFEST = self.__PRECACHE_MANIFEST__
 
-const PREFIX = 'boundwise-precache-'
+const PREFIX = 'branchwise-precache-'
 const CACHE = PREFIX + MANIFEST.version
 const SCOPE = self.registration.scope
 const urlOf = (file) => new URL(file, SCOPE).href

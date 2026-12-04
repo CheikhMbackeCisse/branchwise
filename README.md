@@ -1,6 +1,6 @@
-# Boundwise
+# Branchwise
 
-![Boundwise workspace on desktop](ui-reference/workspace-desktop.png)
+![Branchwise workspace on desktop](ui-reference/workspace-desktop.png)
 
 ## Check the claims yourself
 
@@ -24,7 +24,7 @@ npm test
    Duration  6.73s
 ```
 
-`npm test` runs the engine and loader tests. The proxy and the browser-side checks are a separate command, `npm run test:llm`. At the time of writing it passes 136 of 137 tests. The one failure is a scan that looks for the API key in the browser code. It flags two lines under `ui/` that were being edited while this was written: a comment in `ui/vite.config.ts` and a `VITE_BOUNDWISE_MODEL` read in `ui/src/services/model.ts`. It is not fixed yet.
+`npm test` runs the engine and loader tests. The proxy and the browser-side checks are a separate command, `npm run test:llm`. At the time of writing it passes 136 of 137 tests. The one failure is a scan that looks for the API key in the browser code. It flags two lines under `ui/` that were being edited while this was written: a comment in `ui/vite.config.ts` and a `VITE_BRANCHWISE_MODEL` read in `ui/src/services/model.ts`. It is not fixed yet.
 
 ### 2. The engine properties
 
@@ -80,7 +80,7 @@ On the real file the rounded answer is never better. With the rounding wrong, it
 
 **What this does not cover.** The debt file's rounded table is compared to nothing. One solve takes 10 to 26 seconds and the property needs two per run, so only the clinic file is checked. For the debt file, "at most 31 months, guaranteed" rests on the rounding rule, the monotonicity assumption in `engine-notes.md`, and the absence of any check. Properties 1 to 4 run on generated games that are never rounded. They test the solver, not the rounding.
 
-The guarantee holds for the shipped domain files and for files that use direct comparisons only. Three kinds of comparison escape the loader. `.kiro/specs/boundwise/engine-notes.md` lists them first among the known weaknesses.
+The guarantee holds for the shipped domain files and for files that use direct comparisons only. Three kinds of comparison escape the loader. `.kiro/specs/branchwise/engine-notes.md` lists them first among the known weaknesses.
 
 ### 4. Both shipped domains, same engine
 
@@ -110,7 +110,7 @@ debt-and-solvency.v1.json guaranteed 562,988 states 9731 ms 266 MB rss
 
 One engine, no change between the two runs. The two domains differ only in the file under `domains/`. The sizes follow the position: the debt position gives a table of 562,988 states over 36 months, the clinic position gives 204 over 7 days. A different clinic position gives a different count. The clinic answer is a "no guarantee" result, which is also a result.
 
-Boundwise tells you whether a plan exists that reaches your goal whatever the world does, inside limits you declare. Every planner you have used returns a projection, a line drawn from the figures you gave it. This one returns a guarantee, scoped to a stated model: "debt free in at most 31 months", proved against every sequence of shocks the limits allow, with no probabilities anywhere. When no guarantee exists it says so, shows the scenario that defeats the best plan, and treats that as an answer.
+Branchwise tells you whether a plan exists that reaches your goal whatever the world does, inside limits you declare. Every planner you have used returns a projection, a line drawn from the figures you gave it. This one returns a guarantee, scoped to a stated model: "debt free in at most 31 months", proved against every sequence of shocks the limits allow, with no probabilities anywhere. When no guarantee exists it says so, shows the scenario that defeats the best plan, and treats that as an answer.
 
 The rules of the problem are not in the engine. They are in a domain file in `domains/`, written as data. The engine reads any such file and contains no word of any subject.
 
@@ -265,7 +265,7 @@ A second shipped domain is `domains/clinic-power.v1.json`. A fuller field by fie
 
 ## Known weaknesses
 
-The full list, with measurements and the decisions taken while building, is in `.kiro/specs/boundwise/engine-notes.md`. The ones to know before relying on a result:
+The full list, with measurements and the decisions taken while building, is in `.kiro/specs/branchwise/engine-notes.md`. The ones to know before relying on a result:
 
 - **The guarantee holds for the shipped domain files and for files that use direct comparisons only.** A direct comparison is a bucketed field read at the start of a step and compared with a constant. Bucket boundaries are placed only where a bucketed field is read directly and compared with a constant. Three cases escape, and the loader accepts all three: a comparison made after an earlier statement in the same step has written that field, a comparison against a value that depends on the state, and a comparison of a derived value such as `cash + x`. For a domain that has one, "at most N, guaranteed" is not proved by the table. The shipped file has none that matter. This is the first weakness in `engine-notes.md`.
 - **Bucketing assumes monotonicity.** More of a rounded-down field, or less of a rounded-up one, is assumed never to be worse for you. Nothing proves it. The property that the guaranteed reading is never better than the typical reading is meant to be the empirical check. As built it runs on generated games with no bucketing. A separate property, `bucketed-never-beats-exact`, checks bucketing on the second shipped file through the real loader and compiler. The debt file is not covered, because one solve takes 10 to 26 seconds.
@@ -286,7 +286,7 @@ The full list, with measurements and the decisions taken while building, is in `
 | `scripts/` | Command line scripts and the sample positions. |
 | `ui/` | The interface, built from `ui-reference/`. |
 | `ui-reference/` | The design source of truth: HTML and rendered PNGs. |
-| `.kiro/specs/boundwise/` | Requirements, design, tasks and engine notes. |
+| `.kiro/specs/branchwise/` | Requirements, design, tasks and engine notes. |
 | `.kiro/steering/` | Architecture, interface, model boundary and testing rules. |
 
 ## Licence

@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const ORIGIN = 'https://boundwise.test'
+export const ORIGIN = 'https://branchwise.test'
 
 class FakeCache {
   readonly entries = new Map<string, Response>()

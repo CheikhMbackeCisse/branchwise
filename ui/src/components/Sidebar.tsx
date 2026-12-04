@@ -65,7 +65,7 @@ export function Sidebar(p: SidebarProps): ReactElement {
       <div className="sidebar-head">
         <div className="brand">
           <Mark />
-          <span className="brand-name">Boundwise</span>
+          <span className="brand-name">Branchwise</span>
         </div>
         <button type="button" className="ico" aria-label={p.collapseLabel} title={p.collapseLabel} onClick={p.onCollapse}>
           <PanelGlyph side="left" />

@@ -645,7 +645,7 @@ function Start({
     <div className="start">
       <h2 className="answer-heading">{domain?.file.question ?? ''}</h2>
       <p className="body-text">
-        Describe your situation below, or open an example. Boundwise looks for a plan that holds whatever happens inside the limits you set, and says so when there is none.
+        Describe your situation below, or open an example. Branchwise looks for a plan that holds whatever happens inside the limits you set, and says so when there is none.
       </p>
       {domains.length > 1 && (
         <div className="start-group">

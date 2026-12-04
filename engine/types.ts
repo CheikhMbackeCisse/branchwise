@@ -1,5 +1,5 @@
 /**
- * Boundwise engine contract.
+ * Branchwise engine contract.
  *
  * Every module under engine/ and every consumer of the engine builds against
  * this file. It holds types and a few constant tables, and no logic.

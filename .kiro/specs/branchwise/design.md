@@ -1,4 +1,4 @@
-# Boundwise: Design
+# Branchwise: Design
 
 Status: draft for review. No `tasks.md`, no application code, and no edit to any
 existing file has been produced. Section 0 lists what in the inputs blocks or
@@ -13,7 +13,7 @@ full), `README.md`, `.env.example`, the hook.
 
 Placement. `requirements.md`, `steering-architecture.md` and
 `debt-and-solvency.v1.json` sit at the repo root. The steering and hook files
-expect `.kiro/specs/boundwise/requirements.md`, `.kiro/steering/architecture.md`
+expect `.kiro/specs/branchwise/requirements.md`, `.kiro/steering/architecture.md`
 and `domains/debt-and-solvency.v1.json`. This design uses the expected paths.
 The files need moving before any task runs. I have not moved them.
 

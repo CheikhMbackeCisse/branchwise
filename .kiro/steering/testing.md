@@ -10,7 +10,7 @@ They run on every save of any file under `engine/`. The hook in `.kiro/hooks/eng
 
 ## The non negotiable set
 
-The six properties from requirement 10 of `.kiro/specs/boundwise/requirements.md` are the non negotiable set. Every one of them must have its own property test, and every one must pass before any engine change is accepted.
+The six properties from requirement 10 of `.kiro/specs/branchwise/requirements.md` are the non negotiable set. Every one of them must have its own property test, and every one must pass before any engine change is accepted.
 
 Criterion 5 of requirement 10 holds two properties and criterion 6 is the
 run on save rule above, so the six are:

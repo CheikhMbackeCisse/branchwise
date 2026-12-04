@@ -1,6 +1,6 @@
 # UI reference
 
-These files are the source of truth for the look of Boundwise.
+These files are the source of truth for the look of Branchwise.
 
 - `workspace-desktop.html` and `workspace-desktop.png`: the workspace at desktop width.
 - `workspace-phone.html` and `workspace-phone.png`: the workspace under 900px wide.

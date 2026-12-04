@@ -431,7 +431,7 @@ function Start({
     <div style={{ paddingTop: 28 }}>
       <h1 className="answer" style={{ fontSize: 24 }}>{current !== undefined ? current.file.question : ready ? '' : 'Loading the rules'}</h1>
       <p style={{ marginBottom: 18 }}>
-        Describe your situation below, or open an example. Boundwise looks for a plan that works whatever happens inside the limits you set, and says so when there is none.
+        Describe your situation below, or open an example. Branchwise looks for a plan that works whatever happens inside the limits you set, and says so when there is none.
       </p>
       {domains.length > 1 && (
         <div style={{ marginBottom: 18 }}>

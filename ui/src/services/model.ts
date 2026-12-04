@@ -7,7 +7,7 @@
  * bottom stays reachable behind a flag, so the offline path can be run on
  * purpose:
  *   - the URL query ?model=off, or
- *   - VITE_BOUNDWISE_MODEL=off at build time.
+ *   - VITE_BRANCHWISE_MODEL=off at build time.
  * With the flag off and no key on the server, the real path runs and the
  * proxy answers 503: that is the no-key path, and it falls back the same way.
  *
@@ -118,7 +118,7 @@ const stub: ModelServices = {
 }
 
 function flagOff(): boolean {
-  if (import.meta.env['VITE_BOUNDWISE_MODEL'] === 'off') return true
+  if (import.meta.env['VITE_BRANCHWISE_MODEL'] === 'off') return true
   if (typeof location === 'undefined') return false
   return new URLSearchParams(location.search).get('model') === 'off'
 }

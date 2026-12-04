@@ -1,13 +1,13 @@
-# Boundwise — Requirements
+# Branchwise — Requirements
 
 ## Introduction
 
-Boundwise answers one question, for any problem whose rules can be written
+Branchwise answers one question, for any problem whose rules can be written
 down: **is there a plan that reaches the goal whatever the world does, inside
 limits the user declared?** If there is, it returns the plan and a proof. If
 there is not, it returns the scenario that breaks every plan.
 
-Every planning tool in this space returns a projection. Boundwise returns a
+Every planning tool in this space returns a projection. Branchwise returns a
 guarantee, scoped to a stated model. That scope is shown to the user, never
 hidden. The guarantee holds for the shipped domain files and for files that use direct comparisons only.
 

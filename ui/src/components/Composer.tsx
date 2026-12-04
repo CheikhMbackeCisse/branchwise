@@ -162,7 +162,7 @@ export function Composer(p: ComposerProps): ReactElement {
       </div>
 
       <p className="disclaimer">
-        boundwise reads your words and writes the sentences. it can get those wrong. the figures come from the engine and the rules you can open.
+        branchwise reads your words and writes the sentences. it can get those wrong. the figures come from the engine and the rules you can open.
       </p>
     </div>
   )
