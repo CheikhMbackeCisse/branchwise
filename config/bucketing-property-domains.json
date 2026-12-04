@@ -1,0 +1,9 @@
+{
+  "covered": ["clinic-power.v1.json"],
+  "not_covered": [
+    {
+      "file": "debt-and-solvency.v1.json",
+      "reason": "one solve takes 12 to 26 seconds, so 60 solves of the bucketed table and of the exact table do not fit in a save-time run"
+    }
+  ]
+}

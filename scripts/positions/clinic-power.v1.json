@@ -1,0 +1,19 @@
+{
+  "position": {
+    "panel_wp": 3000,
+    "yield_wh_per_kwp": 4000,
+    "battery_usable_wh": 10000,
+    "charge_wh": 8000,
+    "day_load_wh": 6000,
+    "night_load_wh": 3000,
+    "grid_wh": 2000,
+    "charge_limit_wh": 5000,
+    "efficiency_pct": 90,
+    "days": 7
+  },
+  "shocks": {
+    "grid_out": { "times": 2, "lasts": 2 },
+    "overcast": { "times": 1, "lasts": 3, "params": { "loss_pct": 70 } },
+    "surge": { "times": 1, "lasts": 1, "params": { "extra_wh": 1500 } }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Engine property tests",
+  "description": "Runs the property based tests in engine/__tests__/properties whenever a file under engine/ is saved. A command, not an agent prompt: the run is the same every time and prints each failing property with its shrunk counterexample.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "engine/**/*"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "node scripts/run-engine-tests.mjs"
+  }
+}

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boundwise workspace</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#15201B;background:#F4F5F5}
+a{color:#01497C;text-decoration:none}a:hover{color:#15201B}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.scroll{scrollbar-width:thin;scrollbar-color:#C9CFCC transparent}
+.scroll::-webkit-scrollbar{width:7px;height:7px}
+.scroll::-webkit-scrollbar-thumb{background:#C9CFCC;border-radius:99px}
+.scroll::-webkit-scrollbar-track{background:transparent}
+.side{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;font-size:14.5px;color:#283630;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side:hover{background:#EAECEB}
+.sec{font-size:12.5px;font-weight:600;color:#66736C;padding:0 10px;margin:15px 0 3px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid #D3D9D6;background:#fff;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:500;color:#15201B;cursor:pointer;font-family:inherit}
+.btn:hover{background:#F1F3F2}
+.ico{border:0;background:none;padding:5px;cursor:pointer;display:flex;border-radius:6px}
+.ico:hover{background:#EAECEB}
+.menu{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;font-size:15px;color:#15201B}
+.menu:hover{background:#F1F3F2}
+.ref{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#01497C;border-bottom:1px dotted #9BB5C7;cursor:help;padding:0 1px}
+.row{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid #DDE2E0}
+.tab{display:inline-flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;font-size:14.5px;color:#4A5852;cursor:pointer;white-space:nowrap;border:0;background:none;font-family:inherit}
+.tab:hover{color:#15201B}
+.tabs{overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+<div style="display:flex;height:100vh;min-height:820px;background:#F4F5F5;overflow:hidden">
+
+  <!-- SIDEBAR -->
+  <aside style="width:252px;flex:none;box-sizing:border-box;padding:15px 10px 10px;border-right:1px solid #E2E5E4;display:flex;flex-direction:column;overflow:hidden;position:relative">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 12px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <svg width="21" height="21" viewBox="0 0 24 24" role="img" aria-label="Boundwise">
+          <rect x="1" y="15" width="5.5" height="8" rx="1.5" fill="#48929B"></rect>
+          <rect x="9.2" y="9" width="5.5" height="14" rx="1.5" fill="#01497C"></rect>
+          <path d="M17.4 1h4.1a1.5 1.5 0 0 1 1.5 1.5V23h-5.5V7.5h-3.2V2.5A1.5 1.5 0 0 1 15.8 1z" fill="#15201B"></path>
+        </svg>
+        <span style="font-size:16.5px;font-weight:600;letter-spacing:-0.01em">Boundwise</span>
+      </div>
+      <button type="button" class="ico" aria-label="Hide sidebar"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="#5B6B64" stroke-width="1.5"></rect><path d="M7.5 3.5v13" stroke="#5B6B64" stroke-width="1.5"></path></svg></button>
+    </div>
+
+    <button type="button" class="btn" style="width:100%;justify-content:flex-start;font-weight:600;margin-bottom:2px">
+      <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="#15201B" stroke-width="1.8" stroke-linecap="round"></path></svg>New question
+    </button>
+    <button type="button" style="display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;border-radius:8px;padding:7px 11px;font:400 14.5px 'IBM Plex Sans',sans-serif;color:#283630;cursor:pointer">
+      <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.6" fill="none" stroke="#5B6B64" stroke-width="1.6"></circle><path d="M13.2 13.2 17 17" stroke="#5B6B64" stroke-width="1.6" stroke-linecap="round"></path></svg>Search
+    </button>
+
+    <div class="scroll" style="overflow:auto;flex:1;margin-top:2px">
+      <div class="sec" style="margin-top:6px">Projects</div>
+      <a href="#" class="side"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 4.2h4.2l1.3 1.6h7.3v7.4H1.6z" fill="none" stroke="#5B6B64" stroke-width="1.4" stroke-linejoin="round"></path></svg>My money</a>
+      <a href="#" class="side"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 4.2h4.2l1.3 1.6h7.3v7.4H1.6z" fill="none" stroke="#5B6B64" stroke-width="1.4" stroke-linejoin="round"></path></svg>School year</a>
+      <a href="#" class="side"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.6 1.6h5.2l3.6 3.6v9.2H3.6z" fill="none" stroke="#5B6B64" stroke-width="1.3" stroke-linejoin="round"></path><path d="M8.8 1.6v3.6h3.6" fill="none" stroke="#5B6B64" stroke-width="1.3" stroke-linejoin="round"></path></svg>Documents <span class="mono" style="margin-left:auto;font-size:12px;color:#8A948F">7</span></a>
+
+      <div class="sec">Pinned</div>
+      <a href="#" class="side" style="background:#E7EAE9;font-weight:600">Two loans, variable pay</a>
+      <a href="#" class="side">Solar battery, rainy season</a>
+
+      <div class="sec">Recent</div>
+      <a href="#" class="side">Exams in five weeks</a>
+      <a href="#" class="side">Shop stock before the holiday</a>
+      <a href="#" class="side">Clinic supply before delivery</a>
+      <a href="#" class="side">Rent or stay one more year</a>
+    </div>
+
+    <!-- PROFILE MENU -->
+    <div style="position:absolute;left:16px;right:16px;bottom:64px;background:#fff;border:1px solid #D3D9D6;border-radius:12px;padding:6px;box-shadow:0 14px 32px rgba(21,32,27,0.14)">
+      <a href="#" class="menu"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2" fill="none" stroke="#283630" stroke-width="1.4"></circle><path d="M12.9 9.7a1.1 1.1 0 0 0 .22 1.21l.04.04a1.33 1.33 0 1 1-1.88 1.88l-.04-.04a1.1 1.1 0 0 0-1.21-.22 1.1 1.1 0 0 0-.67 1v.11a1.33 1.33 0 1 1-2.66 0v-.06a1.1 1.1 0 0 0-.72-1 1.1 1.1 0 0 0-1.21.22l-.04.04a1.33 1.33 0 1 1-1.88-1.88l.04-.04a1.1 1.1 0 0 0 .22-1.21 1.1 1.1 0 0 0-1-.67h-.11a1.33 1.33 0 1 1 0-2.66h.06a1.1 1.1 0 0 0 1-.72 1.1 1.1 0 0 0-.22-1.21l-.04-.04a1.33 1.33 0 1 1 1.88-1.88l.04.04a1.1 1.1 0 0 0 1.21.22h.05a1.1 1.1 0 0 0 .67-1v-.11a1.33 1.33 0 1 1 2.66 0v.06a1.1 1.1 0 0 0 .67 1 1.1 1.1 0 0 0 1.21-.22l.04-.04a1.33 1.33 0 1 1 1.88 1.88l-.04.04a1.1 1.1 0 0 0-.22 1.21v.05a1.1 1.1 0 0 0 1 .67h.11a1.33 1.33 0 1 1 0 2.66h-.06a1.1 1.1 0 0 0-1 .67z" fill="none" stroke="#283630" stroke-width="1.15" stroke-linejoin="round"></path></svg>Settings</a>
+      <a href="#" class="menu"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="#283630" stroke-width="1.3"></circle><path d="M1.8 8h12.4M8 1.7c1.7 1.9 2.6 4 2.6 6.3S9.7 12.4 8 14.3M8 1.7C6.3 3.6 5.4 5.7 5.4 8s.9 4.4 2.6 6.3" fill="none" stroke="#283630" stroke-width="1.3"></path></svg><span style="flex:1">Language</span><span style="color:#66736C;font-size:13.5px">Français</span></a>
+      <a href="#" class="menu"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.4" r="2.6" fill="none" stroke="#283630" stroke-width="1.3"></circle><path d="M2.8 14c0-2.7 2.3-4.4 5.2-4.4s5.2 1.7 5.2 4.4" fill="none" stroke="#283630" stroke-width="1.3" stroke-linecap="round"></path></svg>Personalisation</a>
+      <a href="#" class="menu"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="2.6" width="12.4" height="10.8" rx="1.8" fill="none" stroke="#283630" stroke-width="1.3"></rect><path d="M5.4 6.2h5.2M5.4 9.4h3.2" stroke="#283630" stroke-width="1.3" stroke-linecap="round"></path></svg>Domain files</a>
+      <a href="#" class="menu"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#283630" stroke-width="1.3"></circle><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1v.3" fill="none" stroke="#283630" stroke-width="1.3" stroke-linecap="round"></path><circle cx="8" cy="11.4" r="0.8" fill="#283630"></circle></svg>Help and shortcuts</a>
+      <div style="height:1px;background:#E2E5E4;margin:5px 9px"></div>
+      <a href="#" class="menu"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.6 11.2v1.8a1.3 1.3 0 0 1-1.3 1.3H3.5a1.3 1.3 0 0 1-1.3-1.3V3a1.3 1.3 0 0 1 1.3-1.3h4.8A1.3 1.3 0 0 1 9.6 3v1.8M12 10.4 14.4 8 12 5.6M6.6 8h7.6" fill="none" stroke="#283630" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>Log out</a>
+    </div>
+
+    <button type="button" style="display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:9px;padding:8px 9px;cursor:pointer;text-align:left;margin-top:6px">
+      <span class="mono" style="width:30px;height:30px;flex:none;border-radius:99px;background:#01497C;color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center">CC</span>
+      <span style="min-width:0"><span style="display:block;font-size:14px;font-weight:600">Cheikh Cissé</span><span style="display:block;font-size:13px;color:#66736C">Free plan</span></span>
+      <svg width="15" height="15" viewBox="0 0 16 16" style="margin-left:auto;flex:none" aria-hidden="true"><path d="M4.5 10 8 6.5 11.5 10" fill="none" stroke="#5B6B64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+  </aside>
+
+  <!-- CHAT -->
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;background:#fff;border-right:1px solid #E2E5E4">
+
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid #E2E5E4">
+      <span style="font-size:15px;font-weight:600">Two loans, variable pay</span>
+      <span style="font-size:14px;color:#66736C">Debt and solvency <span class="mono" style="font-size:12.5px">v1</span></span>
+      <span class="mono" style="font-size:12.5px;color:#66736C">seed 4417</span>
+      <button type="button" class="ico" aria-label="Hide the conversation" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="#5B6B64" stroke-width="1.5"></rect><path d="M12.5 3.5v13" stroke="#5B6B64" stroke-width="1.5"></path></svg></button>
+    </div>
+
+    <div class="scroll" style="flex:1;overflow:auto;padding:20px 24px 0">
+      <div style="max-width:660px;margin:0 auto">
+
+        <div style="background:#F1F3F2;border-radius:13px;padding:13px 16px;margin-bottom:16px">
+          <p style="margin:0;font-size:15.5px;line-height:1.55">Moto loan of 500 000 at 14%, and 180 000 I owe my cousin, no interest. I earn about 250 000 a month but some months it drops. Charges around 150 000. Should I throw everything at the debt, or keep money aside first?</p>
+        </div>
+
+        <p style="margin:0 0 10px;font-size:15.5px;line-height:1.6">One thing decides this answer. You said some months it drops. How far down, and how long?</p>
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:18px">
+          <div style="background:#F1F3F2;border-radius:13px;padding:9px 14px"><span style="font-size:15px">A third, for two months</span></div>
+        </div>
+
+        <h2 style="margin:0 0 12px;font-size:24px;font-weight:600;letter-spacing:-0.02em;line-height:1.3">Keep money aside first. Two months slower, and provable.</h2>
+
+        <div style="display:flex;flex-wrap:wrap;gap:34px;padding-bottom:16px;border-bottom:1px solid #D3D9D6;margin-bottom:16px">
+          <div>
+            <div style="display:flex;align-items:baseline;gap:8px">
+              <span class="mono" style="font-size:44px;font-weight:600;line-height:1;letter-spacing:-0.03em;color:#1C4C52">19</span>
+              <span style="font-size:16px">months</span>
+            </div>
+            <p style="margin:5px 0 0;font-size:15px;color:#283630">Buffer first, then the 14%. Guaranteed.</p>
+          </div>
+          <div style="padding-left:34px;border-left:1px solid #D3D9D6">
+            <div style="display:flex;align-items:baseline;gap:8px">
+              <span class="mono" style="font-size:44px;font-weight:600;line-height:1;letter-spacing:-0.03em;color:#98A39E">17</span>
+              <span style="font-size:16px;color:#66736C">months</span>
+            </div>
+            <p style="margin:5px 0 0;font-size:15px;color:#283630">Your plan. Breaks in month 7.</p>
+          </div>
+        </div>
+
+        <p style="margin:0 0 14px;font-size:15.5px;line-height:1.6">Throwing everything at the debt clears it in 17 months, but only if the drop never comes. I tested that plan against the drop landing in every month it could land in. It fails in month 7 <span class="ref" title="debt-and-solvency v1, line 14 — default_if: cash &lt; sum(minimums)">line 14</span>, and there is no way back.</p>
+
+        <figure style="margin:0 0 16px">
+          <svg viewBox="0 0 620 148" style="width:100%;height:auto" role="img" aria-label="Reserve over nineteen months, lowest at 42 000 during the two bad months">
+            <rect x="118" y="14" width="66" height="98" fill="#FAEFDD"></rect>
+            <line x1="28" y1="112" x2="604" y2="112" stroke="#D3D9D6"></line>
+            <polyline points="28,112 60,92 92,72 124,52 156,72 188,98 220,78 252,58 284,38 316,38 348,38 380,38 412,38 444,38 476,38 508,38 540,38 572,38 604,38" fill="none" stroke="#01497C" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+            <circle cx="188" cy="98" r="5" fill="#F18F01"></circle>
+            <text x="198" y="95" font-family="IBM Plex Mono, monospace" font-size="13.5" fill="#8A4F00" font-weight="600">42 000 F</text>
+            <text x="122" y="132" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#8A4F00">income drops</text>
+            <text x="28" y="132" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#5B6B64">month 1</text>
+            <text x="542" y="132" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#5B6B64">month 19</text>
+          </svg>
+        </figure>
+
+        <div style="margin-bottom:16px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px">
+            <h3 style="margin:0;font-size:15.5px;font-weight:600">What I am solving with</h3>
+            <button type="button" style="border:0;background:none;padding:0;font:500 14.5px 'IBM Plex Sans',sans-serif;color:#01497C;cursor:pointer">Edit</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-bottom:12px;border-bottom:1px solid #D3D9D6">
+            <div><div style="font-size:13.5px;color:#5B6B64;margin-bottom:3px">Income</div><div class="mono" style="font-size:16px;font-weight:600">250 000</div></div>
+            <div><div style="font-size:13.5px;color:#5B6B64;margin-bottom:3px">Charges</div><div class="mono" style="font-size:16px;font-weight:600">150 000</div></div>
+            <div><div style="font-size:13.5px;color:#5B6B64;margin-bottom:3px">Moto loan</div><div class="mono" style="font-size:16px;font-weight:600">500 000 <span style="font-size:13px;color:#5B6B64">14%</span></div></div>
+            <div><div style="font-size:13.5px;color:#5B6B64;margin-bottom:3px">Cousin</div><div class="mono" style="font-size:16px;font-weight:600">180 000 <span style="font-size:13px;color:#5B6B64">0%</span></div></div>
+          </div>
+          <p style="margin:9px 0 0;font-size:14.5px;color:#283630"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#F18F01;margin-right:7px"></span>Shock allowed: income down a third, two months running, once.</p>
+        </div>
+
+        <p style="margin:0 0 12px;font-size:15.5px;line-height:1.6">The plan is open on the right, with eight other strategies beside it.</p>
+
+        <p style="margin:0 0 22px;font-size:14.5px;line-height:1.55;color:#5B6B64">Nothing above came from the language model. It read your message and wrote these sentences; every figure is the engine's.</p>
+      </div>
+    </div>
+
+    <!-- COMPOSER -->
+    <div style="padding:0 24px 12px">
+      <div style="max-width:660px;margin:0 auto">
+
+        <div style="border:1px solid #D3D9D6;border-bottom:0;border-radius:13px 13px 0 0;padding:13px 15px;background:#FAFBFA">
+          <p style="margin:0 0 9px;font-size:14.5px;color:#283630">One more thing would tighten this. Do you have anything you could not stop paying?</p>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px">
+            <button type="button" class="btn" style="padding:6px 11px">School fees</button>
+            <button type="button" class="btn" style="padding:6px 11px">Rent</button>
+            <button type="button" class="btn" style="padding:6px 11px">Nothing fixed</button>
+          </div>
+          <input type="text" placeholder="Or tell me yourself" style="width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #D3D9D6;background:none;padding:6px 2px;font:400 14.5px 'IBM Plex Sans',sans-serif;color:#15201B">
+        </div>
+
+        <div style="border:1px solid #D3D9D6;border-radius:0 0 13px 13px;padding:12px 15px;background:#fff">
+          <p style="margin:0 0 11px;font-size:15px;color:#8A948F">Change a number, or ask what happens if</p>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" class="ico" aria-label="Attach a document" style="border:1px solid #D3D9D6;border-radius:8px;padding:7px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" stroke="#283630" stroke-width="1.7" stroke-linecap="round"></path></svg></button>
+            <button type="button" class="btn" style="padding:6px 11px">Stance: guaranteed<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="#5B6B64" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+              <button type="button" class="ico" aria-label="Dictate" style="border:1px solid #D3D9D6;border-radius:8px;padding:7px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="1.6" width="4.8" height="8" rx="2.4" fill="none" stroke="#283630" stroke-width="1.5"></rect><path d="M3.2 7.4a4.8 4.8 0 0 0 9.6 0M8 12.2v2.2" fill="none" stroke="#283630" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+              <button type="button" aria-label="Send" style="border:0;background:#15201B;border-radius:9px;width:33px;height:33px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 6.5 8 2.6l4 3.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <p style="margin:8px 0 10px;text-align:center;font-size:12.5px;color:#8A948F">boundwise reads your words and writes the sentences. it can get those wrong. the figures come from the engine and the rules you can open.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- HANDLE -->
+  <div style="width:8px;flex:none;background:#F4F5F5;display:flex;align-items:center;justify-content:center;cursor:col-resize">
+    <span style="width:3px;height:34px;border-radius:99px;background:#CDD4D1"></span>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <section style="width:440px;flex:none;background:#fff;display:flex;flex-direction:column;border-left:1px solid #E2E5E4">
+
+    <div style="display:flex;align-items:center;gap:10px;padding:13px 18px 11px">
+      <span style="font-size:15px;font-weight:600">Overview</span>
+      <div style="margin-left:auto;display:flex;gap:1px">
+        <button type="button" class="ico" aria-label="Export a report"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 2.5h7l4 4v11h-11z" fill="none" stroke="#5B6B64" stroke-width="1.5" stroke-linejoin="round"></path><path d="M11.5 2.5v4h4M7 11h6M7 14h4" stroke="#5B6B64" stroke-width="1.4" stroke-linecap="round"></path></svg></button>
+        <button type="button" class="ico" aria-label="Widen this panel"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3.5 2.5 8l4 4.5M9.5 3.5 13.5 8l-4 4.5" fill="none" stroke="#5B6B64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" class="ico" aria-label="Close this panel"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="#5B6B64" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+      </div>
+    </div>
+
+    <div class="tabs" style="display:flex;gap:4px;padding:0 14px;border-bottom:1px solid #E2E5E4">
+      <button type="button" class="tab" style="color:#15201B;font-weight:600;border-bottom:2px solid #15201B;margin-bottom:-1px">
+        The plan
+        <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="#5B6B64" stroke-width="1.5" stroke-linecap="round"></path></svg>
+      </button>
+      <button type="button" class="tab">Nine strategies<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="#8A948F" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+      <button type="button" class="tab">Proved region<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="#8A948F" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+      <button type="button" class="tab" style="padding-left:9px;padding-right:9px" aria-label="New tab"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" stroke="#5B6B64" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+    </div>
+
+    <div class="scroll" style="flex:1;overflow:auto;padding:20px 18px 24px">
+
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:18px">
+        <span class="mono" style="font-size:38px;font-weight:600;color:#1C4C52;line-height:1;letter-spacing:-0.03em">19</span>
+        <span style="font-size:15.5px;color:#283630">months, guaranteed</span>
+      </div>
+
+      <div style="display:flex;gap:2px;height:30px;margin-bottom:7px" aria-hidden="true">
+        <div style="flex:3;background:#CBDCE8;border-radius:4px 0 0 4px"></div>
+        <div style="flex:2;background:#F18F01"></div>
+        <div style="flex:3;background:#CBDCE8"></div>
+        <div style="flex:10;background:#01497C"></div>
+        <div style="flex:1;background:#48929B;border-radius:0 4px 4px 0"></div>
+      </div>
+      <div style="display:flex;gap:2px;margin-bottom:20px">
+        <span style="flex:3;font-size:12px;color:#66736C">buffer</span>
+        <span style="flex:2;font-size:12px;color:#8A4F00">shock</span>
+        <span style="flex:3;font-size:12px;color:#66736C">rebuild</span>
+        <span style="flex:10;font-size:12px;color:#66736C">pay down the 14%</span>
+        <span style="flex:1;font-size:12px;color:#1C4C52;text-align:right">free</span>
+      </div>
+
+      <div class="row"><span class="mono" style="font-size:13.5px;color:#66736C">1 – 3</span><span style="font-size:14.5px">Build the buffer</span><span class="mono" style="font-size:14px">40 000 F</span></div>
+      <div class="row"><span class="mono" style="font-size:13.5px;color:#8A4F00">4</span><span style="font-size:14.5px">Income drops a third</span><span style="font-size:14px;color:#8A4F00">absorbed</span></div>
+      <div class="row"><span class="mono" style="font-size:13.5px;color:#8A4F00">5</span><span style="font-size:14.5px">Lowest point of the plan</span><span class="mono" style="font-size:14px">42 000 F</span></div>
+      <div class="row"><span class="mono" style="font-size:13.5px;color:#66736C">6 – 8</span><span style="font-size:14.5px">Rebuild, clear the cousin</span><span class="mono" style="font-size:14px">60 000 F</span></div>
+      <div class="row"><span class="mono" style="font-size:13.5px;color:#66736C">9 – 18</span><span style="font-size:14.5px">Everything on the 14%</span><span class="mono" style="font-size:14px">55 000 F</span></div>
+      <div class="row" style="border-bottom:1px solid #DDE2E0"><span class="mono" style="font-size:13.5px;color:#1C4C52">19</span><span style="font-size:14.5px;color:#1C4C52;font-weight:600">Debt free</span><span class="mono" style="font-size:14px;color:#1C4C52">120 000 F</span></div>
+
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid #DDE2E0">
+        <span style="font-size:14.5px;color:#283630">To get back the two months</span>
+        <span class="mono" style="font-size:19px;font-weight:600;color:#01497C">+12 000 F</span>
+      </div>
+    </div>
+
+  </section>
+</div>
+</body>
+</html>

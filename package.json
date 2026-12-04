@@ -1,0 +1,25 @@
+{
+  "name": "boundwise",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Is there a plan that reaches the goal whatever the world does, inside limits you declared?",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:engine": "vitest run engine/__tests__/properties",
+    "test:llm": "vitest run --config server/vitest.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "fast-check": "4.11.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

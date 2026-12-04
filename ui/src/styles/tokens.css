@@ -1,0 +1,43 @@
+/*
+ * Tokens from .kiro/steering/interface.md. The first block is the binding
+ * table. The second block holds values read from ui-reference/ for roles the
+ * table does not name (hover fills, scrollbar thumb, hairlines inside lists).
+ */
+:root {
+  --ink: #15201B;
+  --ink-soft: #283630;
+  --grey: #5B6B64;
+  --grey-light: #8A948F;
+  --line: #D3D9D6;
+  --line-soft: #E2E5E4;
+  --shell: #F4F5F5;
+  --surface: #FFFFFF;
+  --bubble: #F1F3F2;
+  --navy: #01497C;
+  --teal: #48929B;
+  --teal-text: #1C4C52;
+  --orange: #F18F01;
+  --orange-text: #8A4F00;
+
+  /* From workspace-desktop.html */
+  --hover: #EAECEB;          /* .side:hover, .ico:hover */
+  --active: #E7EAE9;         /* the open conversation in the sidebar */
+  --menu-hover: #F1F3F2;     /* .menu:hover, .btn:hover */
+  --rule-row: #DDE2E0;       /* hairlines between plan rows */
+  --tab-idle: #4A5852;       /* a tab that is not selected */
+  --thumb: #C9CFCC;          /* scrollbar thumb */
+  --handle: #CDD4D1;         /* drag handle grip */
+  --ref-underline: #9BB5C7;  /* dotted line under a rule reference */
+  --navy-soft: #CBDCE8;      /* a phase that builds cash, as a fill */
+  --orange-soft: #FAEFDD;    /* the shock window behind the chart line */
+  --composer-top: #FAFBFA;   /* the follow up question above the composer */
+
+  --radius-control: 8px;
+  --radius-panel: 13px;
+
+  --sidebar-w: 252px;
+  --panel-w: 440px;
+
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}

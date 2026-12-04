@@ -1,0 +1,1325 @@
+{
+ "form": {
+  "shocks": {},
+  "position": {
+   "panel_wp": 2400,
+   "charge_wh": 7200,
+   "grid_wh": 1500,
+   "yield_wh_per_kwp": 4200,
+   "day_load_wh": 3000,
+   "battery_usable_wh": 9600,
+   "charge_limit_wh": 4800,
+   "night_load_wh": 2400,
+   "efficiency_pct": 90,
+   "days": 7
+  }
+ },
+ "result": {
+  "assumptions": {
+   "bucketing": [
+    {
+     "boundaries": [
+      0
+     ],
+     "bucket": 500,
+     "path": "charge_wh",
+     "round": "down"
+    },
+    {
+     "boundaries": [],
+     "bucket": 1,
+     "path": "days",
+     "round": "down"
+    }
+   ],
+   "domain": "clinic-power",
+   "domainDigest": "3c21a2aed42c605232fc6bfe61d1220224eb4637ad0ad5125f53b83359746324",
+   "horizon": 15,
+   "position": {
+    "battery_usable_wh": 9600,
+    "charge_limit_wh": 4800,
+    "charge_wh": 7200,
+    "day_load_wh": 3000,
+    "days": 7,
+    "efficiency_pct": 90,
+    "grid_wh": 1500,
+    "night_load_wh": 2400,
+    "panel_wp": 2400,
+    "yield_wh_per_kwp": 4200
+   },
+   "scope": "This holds for the rules in this domain file, the figures given and the limits declared, and for nothing outside them. The guarantee holds for the shipped domain files and for files that use direct comparisons only.",
+   "shocks": [
+    {
+     "from_step": 0,
+     "id": "grid_out",
+     "lasts": 2,
+     "params": {},
+     "times": 2
+    },
+    {
+     "from_step": 0,
+     "id": "overcast",
+     "lasts": 3,
+     "params": {
+      "loss_pct": 70
+     },
+     "times": 1
+    },
+    {
+     "from_step": 0,
+     "id": "surge",
+     "lasts": 1,
+     "params": {
+      "extra_wh": 1500
+     },
+     "times": 1
+    }
+   ],
+   "userMoves": [
+    {
+     "id": "solar_only",
+     "params": {}
+    },
+    {
+     "id": "grid_assist",
+     "params": {}
+    }
+   ],
+   "version": 1
+  },
+  "best": {
+   "firstMove": {
+    "id": "solar_only",
+    "params": {}
+   },
+   "tableRootKey": "0,7000,7,2,0,1,0,1,0"
+  },
+  "defeat": {
+   "end": "ruin",
+   "steps": [
+    {
+     "adversaryMove": {
+      "fire": [
+       "overcast"
+      ]
+     },
+     "after": {
+      "fields": {
+       "charge_wh": 4500,
+       "days": 6
+      },
+      "shocks": {
+       "grid_out": {
+        "fired": 0,
+        "inForce": 0,
+        "remaining": 2
+       },
+       "overcast": {
+        "fired": 1,
+        "inForce": 2,
+        "remaining": 0
+       },
+       "surge": {
+        "fired": 0,
+        "inForce": 0,
+        "remaining": 1
+       }
+      },
+      "step": 1
+     },
+     "deltas": [
+      {
+       "from": 7000,
+       "path": "charge_wh",
+       "ref": {
+        "domain": "clinic-power",
+        "line": 150,
+        "rule": "overnight",
+        "version": 1
+       },
+       "to": 4622
+      },
+      {
+       "from": 7,
+       "path": "days",
+       "ref": {
+        "domain": "clinic-power",
+        "line": 151,
+        "rule": "day_count",
+        "version": 1
+       },
+       "to": 6
+      }
+     ],
+     "step": 1,
+     "userMove": {
+      "id": "solar_only",
+      "params": {}
+     }
+    },
+    {
+     "adversaryMove": {
+      "fire": []
+     },
+     "after": {
+      "fields": {
+       "charge_wh": 2000,
+       "days": 5
+      },
+      "shocks": {
+       "grid_out": {
+        "fired": 0,
+        "inForce": 0,
+        "remaining": 2
+       },
+       "overcast": {
+        "fired": 1,
+        "inForce": 1,
+        "remaining": 0
+       },
+       "surge": {
+        "fired": 0,
+        "inForce": 0,
+        "remaining": 1
+       }
+      },
+      "step": 2
+     },
+     "deltas": [
+      {
+       "from": 4500,
+       "path": "charge_wh",
+       "ref": {
+        "domain": "clinic-power",
+        "line": 150,
+        "rule": "overnight",
+        "version": 1
+       },
+       "to": 2122
+      },
+      {
+       "from": 6,
+       "path": "days",
+       "ref": {
+        "domain": "clinic-power",
+        "line": 151,
+        "rule": "day_count",
+        "version": 1
+       },
+       "to": 5
+      }
+     ],
+     "step": 2,
+     "userMove": {
+      "id": "solar_only",
+      "params": {}
+     }
+    },
+    {
+     "adversaryMove": {
+      "fire": []
+     },
+     "after": {
+      "fields": {
+       "charge_wh": -500,
+       "days": 4
+      },
+      "shocks": {
+       "grid_out": {
+        "fired": 0,
+        "inForce": 0,
+        "remaining": 2
+       },
+       "overcast": {
+        "fired": 1,
+        "inForce": 0,
+        "remaining": 0
+       },
+       "surge": {
+        "fired": 0,
+        "inForce": 0,
+        "remaining": 1
+       }
+      },
+      "step": 3
+     },
+     "deltas": [
+      {
+       "from": 2000,
+       "path": "charge_wh",
+       "ref": {
+        "domain": "clinic-power",
+        "line": 150,
+        "rule": "overnight",
+        "version": 1
+       },
+       "to": -378
+      },
+      {
+       "from": 5,
+       "path": "days",
+       "ref": {
+        "domain": "clinic-power",
+        "line": 151,
+        "rule": "day_count",
+        "version": 1
+       },
+       "to": 4
+      }
+     ],
+     "step": 3,
+     "userMove": {
+      "id": "solar_only",
+      "params": {}
+     }
+    },
+    {
+     "adversaryMove": {
+      "fire": []
+     },
+     "after": {
+      "fields": {
+       "charge_wh": -500,
+       "days": 4
+      },
+      "shocks": {
+       "grid_out": {
+        "fired": 0,
+        "inForce": 0,
+        "remaining": 2
+       },
+       "overcast": {
+        "fired": 1,
+        "inForce": 0,
+        "remaining": 0
+       },
+       "surge": {
+        "fired": 0,
+        "inForce": 0,
+        "remaining": 1
+       }
+      },
+      "step": 3
+     },
+     "deltas": [],
+     "step": 4,
+     "userMove": {
+      "id": "solar_only",
+      "params": {}
+     }
+    }
+   ]
+  },
+  "kind": "not_guaranteed",
+  "readings": {
+   "favourable": {
+    "kind": "projection",
+    "label": "If nothing goes wrong",
+    "name": "favourable",
+    "outcome": "win",
+    "ref": {
+     "domain": "clinic-power",
+     "line": 158,
+     "rule": "reading_favourable",
+     "version": 1
+    },
+    "steps": {
+     "refs": [
+      {
+       "domain": "clinic-power",
+       "line": 142,
+       "rule": "covered_if",
+       "version": 1
+      }
+     ],
+     "unit": "steps",
+     "value": 7
+    },
+    "stepsBound": "exact",
+    "tightest": {
+     "at": 1,
+     "refs": [
+      {
+       "domain": "clinic-power",
+       "line": 162,
+       "rule": "lowest_charge",
+       "version": 1
+      }
+     ],
+     "unit": "count",
+     "value": 7200
+    },
+    "trace": {
+     "end": "win",
+     "steps": [
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 6
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 1
+       },
+       "deltas": [
+        {
+         "from": 7,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 6
+        }
+       ],
+       "step": 1,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 5
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 2
+       },
+       "deltas": [
+        {
+         "from": 6,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 5
+        }
+       ],
+       "step": 2,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 4
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 3
+       },
+       "deltas": [
+        {
+         "from": 5,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 4
+        }
+       ],
+       "step": 3,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 3
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 4
+       },
+       "deltas": [
+        {
+         "from": 4,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 3
+        }
+       ],
+       "step": 4,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 2
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 5
+       },
+       "deltas": [
+        {
+         "from": 3,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 2
+        }
+       ],
+       "step": 5,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 1
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 6
+       },
+       "deltas": [
+        {
+         "from": 2,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 1
+        }
+       ],
+       "step": 6,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 0
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 7
+       },
+       "deltas": [
+        {
+         "from": 1,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 0
+        }
+       ],
+       "step": 7,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      }
+     ]
+    },
+    "verdict": "The essential load stays on for all 7 days, if nothing goes wrong."
+   },
+   "guaranteed": {
+    "kind": "guarantee",
+    "label": "Whatever the weather and the grid do, within your limits",
+    "name": "guaranteed",
+    "outcome": "ruin",
+    "ref": {
+     "domain": "clinic-power",
+     "line": 160,
+     "rule": "reading_guaranteed",
+     "version": 1
+    },
+    "steps": {
+     "refs": [
+      {
+       "domain": "clinic-power",
+       "line": 143,
+       "rule": "blackout_if",
+       "version": 1
+      }
+     ],
+     "unit": "steps",
+     "value": 4
+    },
+    "stepsBound": "at_most",
+    "tightest": {
+     "at": 3,
+     "refs": [
+      {
+       "domain": "clinic-power",
+       "line": 162,
+       "rule": "lowest_charge",
+       "version": 1
+      }
+     ],
+     "unit": "count",
+     "value": -500
+    },
+    "trace": {
+     "end": "ruin",
+     "steps": [
+      {
+       "adversaryMove": {
+        "fire": [
+         "overcast"
+        ]
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 4500,
+         "days": 6
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 1,
+          "inForce": 2,
+          "remaining": 0
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 1
+       },
+       "deltas": [
+        {
+         "from": 7000,
+         "path": "charge_wh",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 150,
+          "rule": "overnight",
+          "version": 1
+         },
+         "to": 4622
+        },
+        {
+         "from": 7,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 6
+        }
+       ],
+       "step": 1,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 2000,
+         "days": 5
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 1,
+          "inForce": 1,
+          "remaining": 0
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 2
+       },
+       "deltas": [
+        {
+         "from": 4500,
+         "path": "charge_wh",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 150,
+          "rule": "overnight",
+          "version": 1
+         },
+         "to": 2122
+        },
+        {
+         "from": 6,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 5
+        }
+       ],
+       "step": 2,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": -500,
+         "days": 4
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 1,
+          "inForce": 0,
+          "remaining": 0
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 3
+       },
+       "deltas": [
+        {
+         "from": 2000,
+         "path": "charge_wh",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 150,
+          "rule": "overnight",
+          "version": 1
+         },
+         "to": -378
+        },
+        {
+         "from": 5,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 4
+        }
+       ],
+       "step": 3,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": -500,
+         "days": 4
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 1,
+          "inForce": 0,
+          "remaining": 0
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 3
+       },
+       "deltas": [],
+       "step": 4,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      }
+     ]
+    },
+    "verdict": "No guarantee exists within your limits. The worst timing cuts the essential load by day 4."
+   },
+   "typical": {
+    "kind": "projection",
+    "label": "If each event hits once, halfway through",
+    "name": "typical",
+    "outcome": "win",
+    "ref": {
+     "domain": "clinic-power",
+     "line": 159,
+     "rule": "reading_typical",
+     "version": 1
+    },
+    "steps": {
+     "refs": [
+      {
+       "domain": "clinic-power",
+       "line": 142,
+       "rule": "covered_if",
+       "version": 1
+      }
+     ],
+     "unit": "steps",
+     "value": 7
+    },
+    "stepsBound": "exact",
+    "tightest": {
+     "at": 1,
+     "refs": [
+      {
+       "domain": "clinic-power",
+       "line": 162,
+       "rule": "lowest_charge",
+       "version": 1
+      }
+     ],
+     "unit": "count",
+     "value": 7200
+    },
+    "trace": {
+     "end": "win",
+     "steps": [
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 6
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 1
+       },
+       "deltas": [
+        {
+         "from": 7,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 6
+        }
+       ],
+       "step": 1,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 5
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 2
+       },
+       "deltas": [
+        {
+         "from": 6,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 5
+        }
+       ],
+       "step": 2,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 4
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 3
+       },
+       "deltas": [
+        {
+         "from": 5,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 4
+        }
+       ],
+       "step": 3,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 3
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 4
+       },
+       "deltas": [
+        {
+         "from": 4,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 3
+        }
+       ],
+       "step": 4,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 2
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 5
+       },
+       "deltas": [
+        {
+         "from": 3,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 2
+        }
+       ],
+       "step": 5,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 1
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 6
+       },
+       "deltas": [
+        {
+         "from": 2,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 1
+        }
+       ],
+       "step": 6,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      },
+      {
+       "adversaryMove": {
+        "fire": []
+       },
+       "after": {
+        "fields": {
+         "charge_wh": 7200,
+         "days": 0
+        },
+        "shocks": {
+         "grid_out": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 2
+         },
+         "overcast": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         },
+         "surge": {
+          "fired": 0,
+          "inForce": 0,
+          "remaining": 1
+         }
+        },
+        "step": 7
+       },
+       "deltas": [
+        {
+         "from": 1,
+         "path": "days",
+         "ref": {
+          "domain": "clinic-power",
+          "line": 151,
+          "rule": "day_count",
+          "version": 1
+         },
+         "to": 0
+        }
+       ],
+       "step": 7,
+       "userMove": {
+        "id": "solar_only",
+        "params": {}
+       }
+      }
+     ]
+    },
+    "verdict": "The essential load stays on for all 7 days, if each event hits once halfway through."
+   }
+  },
+  "seed": 4417
+ },
+ "title": "Seven days with a smaller system",
+ "digest": "3c21a2aed42c605232fc6bfe61d1220224eb4637ad0ad5125f53b83359746324",
+ "question": "Can this panel and battery keep the essential load running for seven days through every outage pattern?",
+ "id": "sample-3",
+ "seed": 4417,
+ "domainFile": "clinic-power.v1.json"
+}

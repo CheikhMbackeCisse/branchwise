@@ -1,0 +1,16 @@
+{
+  "position": {
+    "income": 400000,
+    "charges": 300000,
+    "cash": 500000,
+    "debts": [
+      { "name": "Card", "balance": 1500000, "rate": 0.199, "minimum": 40000, "variable": true },
+      { "name": "Car", "balance": 600000, "rate": 0.08, "minimum": 20000, "variable": false }
+    ]
+  },
+  "shocks": {
+    "income_drop": { "times": 1, "lasts": 2, "params": { "fraction": 0.33 } },
+    "unplanned_expense": { "times": 1, "params": { "amount": 150000 } },
+    "rate_rise": { "times": 1, "params": { "points": 0.03 } }
+  }
+}

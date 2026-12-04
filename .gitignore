@@ -1,0 +1,23 @@
+# Secrets: never commit a key
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+*.log
+
+# .kiro is deliberately NOT ignored: the hackathon rules require it in the repository.
+
+# Local scratch file that held the key
+groq.txt
+
+.engine-tests.lock

@@ -1,0 +1,457 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { LoadedDomain, ReadingName, Result } from '../../engine/types'
+import { Composer } from './components/Composer'
+import { FormCard } from './components/FormCard'
+import { Menu, PanelIcon } from './components/Icons'
+import { ResultView } from './components/ResultView'
+import { SidePanel } from './components/SidePanel'
+import { Sidebar } from './components/Sidebar'
+import { SolvingCard } from './components/SolvingCard'
+import { DOMAIN_SOURCES } from './domain/sources'
+import { EngineClient } from './engine/client'
+import type { RawForm } from './engine/protocol'
+import { SAMPLES } from './samples'
+import type { Sample } from './samples'
+import { model } from './services/model'
+import { applyFields, fromRaw, initialForm, issueMap, toRaw } from './state/formState'
+import type { FormState } from './state/formState'
+import { ALL_TABS } from './state/types'
+import type { Message, TabId, Thread } from './state/types'
+import { downloadReport } from './state/exportReport'
+
+const SEED = 4417
+const DEFAULT_PANEL = 440
+const WIDE_PANEL = 680
+
+function useNarrow(): boolean {
+  const q = '(max-width: 899px)'
+  const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q)
+    const f = () => setNarrow(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return narrow
+}
+
+export function App() {
+  const narrow = useNarrow()
+  const client = useRef<EngineClient | null>(null)
+  const ids = useRef(1)
+  const nextId = () => ids.current++
+
+  const [entries, setEntries] = useState<readonly { label: string; domain: LoadedDomain }[]>([])
+  const [loadNote, setLoadNote] = useState('')
+  const [threads, setThreads] = useState<readonly Thread[]>([])
+  const [activeId, setActiveId] = useState<number | null>(null)
+  const [pendingDomain, setPendingDomain] = useState<string | null>(null)
+  const [stance, setStance] = useState<ReadingName>('guaranteed')
+
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [chatOpen, setChatOpen] = useState(true)
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [panelWidth, setPanelWidth] = useState(DEFAULT_PANEL)
+  const [drag, setDrag] = useState(false)
+  const [tabs, setTabs] = useState<readonly TabId[]>(ALL_TABS)
+  const [tab, setTab] = useState<TabId | null>('plan')
+  const [ruleLine, setRuleLine] = useState<number | null>(null)
+  const [panelDomain, setPanelDomain] = useState<string | null>(null)
+
+  const scroller = useRef<HTMLDivElement | null>(null)
+
+  if (client.current === null) client.current = new EngineClient()
+
+  useEffect(() => {
+    let live = true
+    void client.current!.load(DOMAIN_SOURCES).then(({ domains, failures }) => {
+      if (!live) return
+      setEntries(domains)
+      if (failures.length > 0) setLoadNote(`${failures.length} domain file could not be loaded: ${failures[0]!.label}, line ${failures[0]!.issues[0]?.pos.line ?? 1}: ${failures[0]!.issues[0]?.message ?? ''}`)
+    })
+    return () => { live = false }
+  }, [])
+
+  const domains = useMemo(() => entries.map((e) => e.domain), [entries])
+  const domainById = useMemo(() => Object.fromEntries(domains.map((d) => [d.file.id, d])) as Record<string, LoadedDomain>, [domains])
+
+  const thread = threads.find((t) => t.id === activeId) ?? null
+  const activeDomain: LoadedDomain | undefined =
+    (thread !== null ? domainById[thread.domainId] : undefined) ?? (pendingDomain !== null ? domainById[pendingDomain] : undefined) ?? domains[0]
+
+  const lastResult = useMemo(() => {
+    if (thread === null) return null
+    for (let i = thread.messages.length - 1; i >= 0; i--) {
+      const m = thread.messages[i]!
+      if (m.kind === 'result') return m
+    }
+    return null
+  }, [thread])
+
+  const panelDom = (lastResult !== null ? domainById[lastResult.domainId] : undefined) ?? (panelDomain !== null ? domainById[panelDomain] : undefined) ?? activeDomain
+
+  useEffect(() => {
+    const el = scroller.current
+    if (el !== null) el.scrollTop = el.scrollHeight
+  }, [thread?.messages.length])
+
+  // ---- thread helpers ------------------------------------------------------
+
+  const patchThread = useCallback((id: number, fn: (t: Thread) => Thread) => {
+    setThreads((all) => all.map((t) => (t.id === id ? fn(t) : t)))
+  }, [])
+
+  const patchMessage = useCallback(
+    (tid: number, mid: number, fn: (m: Message) => Message) => {
+      patchThread(tid, (t) => ({ ...t, messages: t.messages.map((m) => (m.id === mid ? fn(m) : m)) }))
+    },
+    [patchThread],
+  )
+
+  const openTab = useCallback((t: TabId, line?: number) => {
+    setTabs((x) => (x.includes(t) ? x : ALL_TABS.filter((a) => a === t || x.includes(a))))
+    setTab(t)
+    if (line !== undefined) setRuleLine(line)
+    setPanelOpen(true)
+  }, [])
+
+  const showResult = useCallback(
+    (tid: number, mid: number, result: Result) => {
+      void model.explainResult(result).then((explain) => patchMessage(tid, mid, (m) => (m.kind === 'result' ? { ...m, explain } : m)))
+      if (!narrow) {
+        setPanelOpen(true)
+        setTab((t) => t ?? 'plan')
+        setTabs((x) => (x.length === 0 ? ALL_TABS : x))
+      }
+    },
+    [narrow, patchMessage],
+  )
+
+  // ---- flows ---------------------------------------------------------------
+
+  const newThread = (domainId: string, title: string, messages: Message[]): Thread => {
+    const t: Thread = { id: nextId(), title, domainId, messages }
+    setThreads((all) => [...all, t])
+    setActiveId(t.id)
+    return t
+  }
+
+  const formMessage = (domain: LoadedDomain, form: FormState, filled: number, empty: number): Message => ({
+    kind: 'form',
+    id: nextId(),
+    domainId: domain.file.id,
+    form,
+    filled,
+    empty,
+    status: 'open',
+    issues: {},
+    issueNote: '',
+  })
+
+  const closeForms = (ms: readonly Message[]): Message[] => ms.map((m) => (m.kind === 'form' && m.status === 'open' ? { ...m, status: 'closed' as const } : m))
+
+  const onSend = async (text: string) => {
+    if (activeDomain === undefined) return
+    const user: Message = { kind: 'user', id: nextId(), text }
+    let tid = thread?.id ?? null
+    const domain = thread !== null ? (domainById[thread.domainId] ?? activeDomain) : activeDomain
+    if (tid === null) tid = newThread(domain.file.id, text.length > 40 ? `${text.slice(0, 40)}...` : text, [user]).id
+    else patchThread(tid, (t) => ({ ...t, messages: [...closeForms(t.messages), user] }))
+    const reply = await model.parseToForm(text, domain.file.position_schema)
+    const prior = thread === null ? null : [...thread.messages].reverse().find((m) => m.kind === 'result')
+    const base = prior !== null && prior !== undefined && prior.kind === 'result' && prior.domainId === domain.file.id ? fromRaw(domain, prior.raw) : initialForm(domain)
+    const form = applyFields(domain, base, reply.fields)
+    const lead = reply.filled.length > 0 ? 'I read your message into the form below. Check every field, then confirm.' : 'Here is the form for this question. Fill in what you know, then confirm.'
+    const say: Message = { kind: 'text', id: nextId(), text: lead }
+    const fm = formMessage(domain, form, reply.filled.length, reply.empty.length === 0 ? 0 : reply.filled.length === 0 ? 0 : reply.empty.length)
+    patchThread(tid, (t) => ({ ...t, messages: [...t.messages, say, fm] }))
+  }
+
+  const onNew = () => {
+    setActiveId(null)
+    if (narrow) setSidebarOpen(false)
+  }
+
+  const onPickDomain = (id: string) => {
+    setPendingDomain(id)
+    setActiveId(null)
+    setPanelDomain(id)
+    if (narrow) setSidebarOpen(false)
+  }
+
+  const onSample = (s: Sample) => {
+    const entry = entries.find((e) => e.label === s.domainFile)
+    if (entry === undefined) { setLoadNote(`The domain file ${s.domainFile} is not loaded.`); return }
+    const domain = entry.domain
+    const user: Message = { kind: 'user', id: nextId(), text: s.question }
+    if (s.result !== null && s.digest === domain.digest) {
+      const rm: Message = { kind: 'result', id: nextId(), domainId: domain.file.id, raw: s.form, result: s.result, seed: s.seed, fromSample: true, explain: null }
+      const t = newThread(domain.file.id, s.title, [user, rm])
+      showResult(t.id, rm.id, s.result)
+    } else {
+      const say: Message = { kind: 'text', id: nextId(), text: 'The domain file changed since this example was solved, so the stored answer is not used. Confirm to solve it again here.' }
+      const fm = formMessage(domain, fromRaw(domain, s.form), 0, 0)
+      newThread(domain.file.id, s.title, [user, say, fm])
+    }
+    if (narrow) setSidebarOpen(false)
+  }
+
+  const onConfirm = (tid: number, fm: Extract<Message, { kind: 'form' }>) => {
+    const domain = domainById[fm.domainId]
+    if (domain === undefined) return
+    const raw: RawForm = toRaw(domain, fm.form)
+    const solvingId = nextId()
+    const startedAt = performance.now()
+    patchThread(tid, (t) => ({
+      ...t,
+      messages: [
+        ...t.messages.map((m) => (m.id === fm.id && m.kind === 'form' ? { ...m, status: 'solving' as const, issues: {}, issueNote: '' } : m)),
+        { kind: 'solving', id: solvingId, states: 0, step: 0, startedAt },
+      ],
+    }))
+    const dropSolving = (t: Thread, then: (ms: readonly Message[]) => readonly Message[]) => ({ ...t, messages: then(t.messages.filter((m) => m.id !== solvingId)) })
+    void client.current!
+      .solve(fm.domainId, raw, SEED, {
+        onProgress: (p) => patchMessage(tid, solvingId, (m) => (m.kind === 'solving' ? { ...m, states: p.states, step: p.step } : m)),
+      })
+      .then((out) => {
+        if (out.kind === 'result') {
+          const mid = nextId()
+          patchThread(tid, (t) =>
+            dropSolving(t, (ms) => [
+              ...ms.map((m) => (m.id === fm.id && m.kind === 'form' ? { ...m, status: 'closed' as const } : m)),
+              { kind: 'result', id: mid, domainId: fm.domainId, raw, result: out.result, seed: SEED, fromSample: false, explain: null },
+            ]),
+          )
+          showResult(tid, mid, out.result)
+        } else if (out.kind === 'issues') {
+          patchThread(tid, (t) =>
+            dropSolving(t, (ms) =>
+              ms.map((m) =>
+                m.id === fm.id && m.kind === 'form'
+                  ? { ...m, status: 'open' as const, issues: issueMap(out.issues), issueNote: `${out.issues.length === 1 ? 'One field needs' : 'Some fields need'} attention before this can be solved.` }
+                  : m,
+              ),
+            ),
+          )
+        } else {
+          const note = out.kind === 'failed' ? `The solve stopped: ${out.message}` : 'The solve was cancelled.'
+          patchThread(tid, (t) =>
+            dropSolving(t, (ms) => [
+              ...ms.map((m) => (m.id === fm.id && m.kind === 'form' ? { ...m, status: 'open' as const } : m)),
+              { kind: 'text', id: nextId(), text: note },
+            ]),
+          )
+        }
+      })
+  }
+
+  // ---- panel drag ----------------------------------------------------------
+
+  const onDrag = (e: React.PointerEvent) => {
+    e.preventDefault()
+    ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+    setDrag(true)
+  }
+  const onMove = (e: React.PointerEvent) => {
+    if (!drag) return
+    const right = window.innerWidth
+    const left = sidebarOpen ? 252 : 0
+    const w = right - e.clientX - 4
+    setPanelWidth(Math.max(320, Math.min(w, right - left - 360)))
+  }
+
+  const closePanel = () => {
+    setPanelOpen(false)
+    setChatOpen(true)
+  }
+  const widen = () => setPanelWidth((w) => (w >= WIDE_PANEL - 10 ? DEFAULT_PANEL : WIDE_PANEL))
+
+  const exportReport = () => {
+    if (lastResult === null || panelDom === undefined) return
+    downloadReport(panelDom, lastResult.result, lastResult.seed, lastResult.raw)
+  }
+
+  // ---- render --------------------------------------------------------------
+
+  const title = thread?.title ?? 'New question'
+  const metaDomain = panelDom ?? activeDomain
+  const seed = lastResult?.seed ?? SEED
+  const placeholder = thread === null ? 'Describe your situation in your own words' : 'Change a number, or ask what happens if'
+
+  return (
+    <div className="app">
+      {sidebarOpen && narrow && <button type="button" className="drawer-back" aria-label="Close the menu" onClick={() => setSidebarOpen(false)} />}
+      {sidebarOpen && (
+        <Sidebar
+          samples={SAMPLES}
+          threads={threads}
+          activeId={activeId}
+          domains={domains}
+          onNew={onNew}
+          onSample={onSample}
+          onThread={(id) => { setActiveId(id); if (narrow) setSidebarOpen(false) }}
+          onHide={() => setSidebarOpen(false)}
+          onOpenDomain={(id) => { setPanelDomain(id); setRuleLine(null); openTab('rules'); if (narrow) setSidebarOpen(false) }}
+        />
+      )}
+
+      {chatOpen || narrow ? (
+        <main className="chat" aria-label="Conversation">
+          <div className="top">
+            {!sidebarOpen && (
+              <button type="button" className="ico" aria-label="Show sidebar" onClick={() => setSidebarOpen(true)}><PanelIcon edge="left" /></button>
+            )}
+            <span className="title">{title}</span>
+            {metaDomain !== undefined && (
+              <span className="meta">{metaDomain.file.title} <span className="mono" style={{ fontSize: 13 }}>v{metaDomain.file.version}</span></span>
+            )}
+            <span className="seed mono">seed {seed}</span>
+            {!panelOpen && (
+              <button type="button" className="ico" style={{ marginLeft: 'auto' }} aria-label="Show the overview panel" onClick={() => setPanelOpen(true)}><PanelIcon edge="right" /></button>
+            )}
+            <button type="button" className="ico" style={panelOpen ? { marginLeft: 'auto' } : undefined} aria-label="Hide the conversation" onClick={() => { setChatOpen(false); setPanelOpen(true) }}>
+              <PanelIcon edge="right" />
+            </button>
+          </div>
+
+          <div className="topbar">
+            <button type="button" className="ico" aria-label="Conversations" onClick={() => setSidebarOpen(true)}><Menu /></button>
+            <div className="t">
+              <div className="title">{title}</div>
+              <div className="meta mono">{metaDomain !== undefined ? `${metaDomain.file.id} v${metaDomain.file.version} \u00b7 seed ${seed}` : ''}</div>
+            </div>
+            <button type="button" className="ico" aria-label="Open the overview panel" onClick={() => setPanelOpen(true)}><PanelIcon edge="right" /></button>
+          </div>
+
+          <div className="body scroll" ref={scroller}>
+            <div className="col">
+              {loadNote !== '' && <p className="secondary" style={{ color: 'var(--orange-text)', marginBottom: 12 }}>{loadNote}</p>}
+              {thread === null ? (
+                <Start domains={domains} current={activeDomain} onPick={onPickDomain} samples={SAMPLES} onSample={onSample} ready={entries.length > 0} />
+              ) : (
+                thread.messages.map((m) => {
+                  if (m.kind === 'user') return <div key={m.id} className="bubble"><p style={{ fontSize: 15.5, lineHeight: 1.55 }}>{m.text}</p></div>
+                  if (m.kind === 'text') return <p key={m.id} className="msg">{m.text}</p>
+                  if (m.kind === 'form') {
+                    const d = domainById[m.domainId]
+                    if (d === undefined) return null
+                    if (m.status === 'closed') return null
+                    return (
+                      <FormCard
+                        key={m.id}
+                        domain={d}
+                        domains={domains}
+                        form={m.form}
+                        filled={m.filled}
+                        empty={m.empty}
+                        issues={m.issues}
+                        issueNote={m.issueNote}
+                        status={m.status}
+                        canSwitchDomain={!thread.messages.some((x) => x.kind === 'result')}
+                        onChange={(form) => patchMessage(thread.id, m.id, (x) => (x.kind === 'form' ? { ...x, form } : x))}
+                        onDomain={(id) => {
+                          const nd = domainById[id]
+                          if (nd === undefined) return
+                          patchThread(thread.id, (t) => ({ ...t, domainId: id, messages: t.messages.map((x) => (x.id === m.id && x.kind === 'form' ? { ...x, domainId: id, form: initialForm(nd), issues: {}, issueNote: '' } : x)) }))
+                        }}
+                        onConfirm={() => onConfirm(thread.id, m)}
+                        onReset={() => patchMessage(thread.id, m.id, (x) => (x.kind === 'form' ? { ...x, form: initialForm(d), issues: {}, issueNote: '' } : x))}
+                      />
+                    )
+                  }
+                  if (m.kind === 'solving') return <SolvingCard key={m.id} states={m.states} startedAt={m.startedAt} onCancel={() => client.current!.cancel()} />
+                  const d = domainById[m.domainId]
+                  if (d === undefined) return null
+                  const prose = m.explain !== null && m.explain.source === 'model' ? m.explain.prose : null
+                  return <ResultView key={m.id} result={m.result} domain={d} stance={stance} proseText={prose} onOpenTab={openTab} />
+                })
+              )}
+            </div>
+          </div>
+
+          <Composer domain={activeDomain} busy={entries.length === 0 || (thread?.messages.some((m) => m.kind === 'solving') ?? false)} placeholder={placeholder} stance={stance} onStance={setStance} onSend={(t) => void onSend(t)} />
+        </main>
+      ) : (
+        <div className="chat rail">
+          <button type="button" className="ico" aria-label="Show the conversation" onClick={() => setChatOpen(true)}><PanelIcon edge="right" /></button>
+        </div>
+      )}
+
+      {panelOpen && !narrow && chatOpen && (
+        <div className={`handle${drag ? ' drag' : ''}`} role="separator" aria-orientation="vertical" aria-label="Resize the panel" onPointerDown={onDrag} onPointerMove={onMove} onPointerUp={() => setDrag(false)} onPointerCancel={() => setDrag(false)}>
+          <span />
+        </div>
+      )}
+
+      {panelOpen && (
+        <section className={`panel${chatOpen ? '' : ' grow'}`} style={chatOpen ? { width: panelWidth } : undefined} aria-label="Overview">
+          <SidePanel
+            tabs={tabs}
+            active={tab}
+            result={lastResult?.result ?? null}
+            domain={panelDom}
+            seed={lastResult?.seed ?? null}
+            stance={stance}
+            ruleLine={ruleLine}
+            onSelect={setTab}
+            onCloseTab={(t) => {
+              setTabs((x) => x.filter((a) => a !== t))
+              if (tab === t) setTab(tabs.filter((a) => a !== t)[0] ?? null)
+            }}
+            onAddTab={(t) => openTab(t)}
+            onOpenRule={(line) => openTab('rules', line)}
+            onClosePanel={closePanel}
+            onWiden={widen}
+            onExport={exportReport}
+            canExport={lastResult !== null}
+          />
+        </section>
+      )}
+    </div>
+  )
+}
+
+function Start({
+  domains,
+  current,
+  onPick,
+  samples,
+  onSample,
+  ready,
+}: {
+  domains: readonly LoadedDomain[]
+  current: LoadedDomain | undefined
+  onPick: (id: string) => void
+  samples: readonly Sample[]
+  onSample: (s: Sample) => void
+  ready: boolean
+}) {
+  return (
+    <div style={{ paddingTop: 28 }}>
+      <h1 className="answer" style={{ fontSize: 24 }}>{current !== undefined ? current.file.question : ready ? '' : 'Loading the rules'}</h1>
+      <p style={{ marginBottom: 18 }}>
+        Describe your situation below, or open an example. Boundwise looks for a plan that works whatever happens inside the limits you set, and says so when there is none.
+      </p>
+      {domains.length > 1 && (
+        <div style={{ marginBottom: 18 }}>
+          <div className="caption" style={{ marginBottom: 6 }}>Questions it can answer</div>
+          <div className="chips">
+            {domains.map((d) => (
+              <button key={d.file.id} type="button" className="btn small" style={d.file.id === current?.file.id ? { borderColor: 'var(--ink)', fontWeight: 600 } : undefined} onClick={() => onPick(d.file.id)}>
+                {d.file.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="caption" style={{ marginBottom: 6 }}>Examples, answered instantly</div>
+      {samples.map((s) => (
+        <button key={s.id} type="button" className="side" style={{ whiteSpace: 'normal', padding: '9px 10px', alignItems: 'flex-start', flexDirection: 'column', gap: 2 }} onClick={() => onSample(s)}>
+          <span style={{ fontWeight: 600 }}>{s.title}</span>
+          <span className="secondary" style={{ fontSize: 14.5 }}>{s.question}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
