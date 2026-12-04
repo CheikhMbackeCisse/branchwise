@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
 import type { Engine, LoadedDomain, Model } from '../../types'
 import { solveGame } from '../../src/solve/table'
 import { compareValues, entryValue } from '../../src/solve/value'
-import { positionFor } from '../generators/domains'
+import { nearEdgePositions, positionFor } from '../generators/domains'
 import { NUM_RUNS } from '../runs'
 import { ROOT, engineEntry, shippedDomains } from '../shipped'
 
@@ -38,25 +38,6 @@ function shocksFor(domain: LoadedDomain): fc.Arbitrary<Record<string, { times: n
     })
   }
   return fc.record(parts)
-}
-
-/**
- * Positions drawn over the full declared ranges are almost all hopeless, and a hopeless
- * position is the same answer rounded or not. This draws integer and money fields from
- * the low part of their ranges, so more positions sit near the edge between a guarantee
- * and none, where rounding can matter. It reads only the schema.
- */
-function nearEdgePositions(schema: Parameters<typeof positionFor>[0]): fc.Arbitrary<Record<string, unknown>> {
-  return fc.tuple(positionFor(schema), fc.constantFrom(0.05, 0.1, 0.2, 0.4)).chain(([base, band]) => {
-    const parts: Record<string, fc.Arbitrary<number>> = {}
-    for (const [name, f] of Object.entries(schema)) {
-      if (f.type !== 'int' && f.type !== 'money') continue
-      const lo = f.min ?? 0
-      const hi = f.max ?? 99_999
-      parts[name] = fc.integer({ min: lo, max: lo + Math.ceil((hi - lo) * band) })
-    }
-    return fc.record(parts).map((banded) => ({ ...base, ...banded }))
-  })
 }
 
 function rootValue<S>(game: Model<S>['game']) {

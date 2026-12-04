@@ -2,6 +2,114 @@
 
 ![Boundwise workspace on desktop](ui-reference/workspace-desktop.png)
 
+## Check the claims yourself
+
+Needs Node 20 or later. From a fresh clone:
+
+```
+npm ci
+```
+
+Every block below is real output from the last run on the development machine (Windows, Node 24), pasted as printed. Timings change from run to run. The results do not.
+
+### 1. The full suite
+
+```
+npm test
+```
+
+```
+ Test Files  12 passed (12)
+      Tests  47 passed (47)
+   Duration  6.73s
+```
+
+`npm test` runs the engine and loader tests. The proxy and the browser-side checks are a separate command, `npm run test:llm`. At the time of writing it passes 136 of 137 tests. The one failure is a scan that looks for the API key in the browser code. It flags two lines under `ui/` that were being edited while this was written: a comment in `ui/vite.config.ts` and a `VITE_BOUNDWISE_MODEL` read in `ui/src/services/model.ts`. It is not fixed yet.
+
+### 2. The engine properties
+
+```
+npm run test:engine
+```
+
+```
+Property 1  backward induction table equals exhaustive minimax
+  checked on every stored state: outcome, distance, frontier score
+
+  abstract games         300 games   1,369 states
+    user move order    seeded permutation, a new seed per game
+    adversary order    declared  144 games, shuffled  156 games
+    outcomes           win   256  ruin   349  frontier   764
+  generated domains       60 games     532 states
+
+  result             every state matched
+
+ Test Files  9 passed (9)
+      Tests  16 passed (16)
+   Duration  6.72s
+```
+
+This runs the six required properties and the check that `engine/` names no domain. A failing property prints its name and its shrunk counterexample. The same command runs on every save under `engine/`, through `.kiro/hooks/engine-property-tests.kiro.hook`.
+
+### 3. Bucketing, tested on a real domain file
+
+The solver works on rounded values, cash rounded down and balances rounded up, so that its answer can only be less flattering than the exact one. This property checks that on a real file, loaded and compiled by the real path. For each generated position it solves the rounded table and the exact table, and fails if the rounded answer is better for the user than the exact one.
+
+```
+npx vitest run engine/__tests__/properties/bucketed-never-beats-exact
+```
+
+```
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  1.64s
+```
+
+Does the property bite? This script draws 200 positions, once on the real file and once on a copy with every rounding direction flipped by hand:
+
+```
+npx tsx scripts/bucketing-sensitivity.ts
+```
+
+```
+clinic-power.v1.json  real file                  200 positions  same 196  bucketed worse 4  bucketed BETTER 0
+clinic-power.v1.json  rounding flipped by hand   200 positions  same 191  bucketed worse 0  bucketed BETTER 9
+```
+
+On the real file the rounded answer is never better. With the rounding wrong, it is better in 9 positions, and the property fails. Only about 2 per cent of draws make rounding matter, so the property is sensitive and not dense.
+
+**What this does not cover.** The debt file's rounded table is compared to nothing. One solve takes 10 to 26 seconds and the property needs two per run, so only the clinic file is checked. For the debt file, "at most 31 months, guaranteed" rests on the rounding rule, the monotonicity assumption in `engine-notes.md`, and the absence of any check. Properties 1 to 4 run on generated games that are never rounded. They test the solver, not the rounding.
+
+The guarantee holds for the shipped domain files and for files that use direct comparisons only. Three kinds of comparison escape the loader. `.kiro/specs/boundwise/engine-notes.md` lists them first among the known weaknesses.
+
+### 4. Both shipped domains, same engine
+
+```
+npx tsx scripts/try-engine.ts
+```
+
+```
+clinic-power.v1.json not_guaranteed 204 states 13 ms 74 MB rss
+  favourable (projection): The essential load stays on for all 7 days, if nothing goes wrong.  tightest 7000 at 1
+  typical (projection): The essential load stays on for all 7 days, if each event hits once halfway through.  tightest 7000 at 1
+  guaranteed (guarantee): No guarantee exists within your limits. The worst timing cuts the essential load by day 2.  tightest 2500 at 1
+debt-and-solvency.v1.json guaranteed 562,988 states 9731 ms 266 MB rss
+  favourable (projection): Debt free in 25 months, if nothing goes wrong.  tightest 500000 at 1
+  typical (projection): Debt free in 26 months, if each shock hits once halfway through.  tightest 206000 at 20
+  guaranteed (guarantee): Debt free in at most 31 months, guaranteed.  tightest 500000 at 1
+  first move {"id":"target_highest_rate","params":{}} buckets [{"path":"cash","bucket":10000,"round":"down","boundaries":[0,300000,600000,900000,1200000,1500000,1800000]},{"path":"debts[].balance","bucket":10000,"round":"up","boundaries":[-1,0]}]
+```
+
+| | Debt and solvency | Clinic power |
+| --- | --- | --- |
+| Question | Can I clear my debts before I run out of cash? | Can this panel and battery keep the essential load on through every outage pattern I declare? |
+| Position file | `scripts/positions/debt-and-solvency.v1.json` | `scripts/positions/clinic-power.v1.json` |
+| States in the table | 562,988 | 204 |
+| Time to solve | 9,731 ms in this run (10 to 26 s across runs) | 13 ms |
+| Answer | guaranteed, at most 31 months | no guarantee exists, the worst timing cuts the load by day 2 |
+
+One engine, no change between the two runs. The two domains differ only in the file under `domains/`. The sizes follow the position: the debt position gives a table of 562,988 states over 36 months, the clinic position gives 204 over 7 days. A different clinic position gives a different count. The clinic answer is a "no guarantee" result, which is also a result.
+
 Boundwise tells you whether a plan exists that reaches your goal whatever the world does, inside limits you declare. Every planner you have used returns a projection, a line drawn from the figures you gave it. This one returns a guarantee, scoped to a stated model: "debt free in at most 31 months", proved against every sequence of shocks the limits allow, with no probabilities anywhere. When no guarantee exists it says so, shows the scenario that defeats the best plan, and treats that as an answer.
 
 The rules of the problem are not in the engine. They are in a domain file in `domains/`, written as data. The engine reads any such file and contains no word of any subject.
@@ -34,23 +142,9 @@ node try.mjs
 
 The script solves the position in `scripts/positions/debt-and-solvency.v1.json`: income 4,000.00, charges 3,000.00, cash 5,000.00, a card of 15,000.00 at 19.9 per cent (variable) with a minimum of 400.00, and a car loan of 6,000.00 at 8 per cent with a minimum of 200.00. Money is written in the smallest unit, so 400000 means 4,000.00. The declared shocks are an income drop of 33 per cent for 2 months, an unplanned expense of 1,500.00, and a variable rate rise of 3 points, each at most once.
 
-This is the real output of the bundled build, restricted to the debt file (the script also runs `clinic-power.v1.json` from its own position file, and answers `not_guaranteed` for it):
+The real output, for both shipped domains, is in section 4 at the top of this file. The script solves the table once, then reads the result from it, so the state count it prints is the size of the table.
 
-```
-debt-and-solvency.v1.json guaranteed 11762 ms 248 MB rss states>=524288
-  favourable (projection): Debt free in 25 months, if nothing goes wrong.  tightest 500000 at 1
-  typical (projection): Debt free in 26 months, if each shock hits once halfway through.  tightest 206000 at 20
-  guaranteed (guarantee): Debt free in at most 31 months, guaranteed.  tightest 500000 at 1
-  first move {"id":"target_highest_rate","params":{}} buckets [{"path":"cash","bucket":10000,"round":"down","boundaries":[0,300000,600000,900000,1200000,1500000,1800000]},{"path":"debts[].balance","bucket":10000,"round":"up","boundaries":[-1,0]}]
-```
-
-`states>=524288` is the last progress report the script saw, not the size of the table. The table holds 562,988 states. Counted with `engine.solveTable` on the same position, one run gave:
-
-```
-562988 states 15142 ms
-```
-
-The solve takes 11 to 15 seconds on the development machine, depending on load. Read the figures on the "guaranteed" line like this: `tightest 500000 at 1` is the lowest the cash reserve gets along the guaranteed line (5,000.00, in month 1), and the first move is to pay the minimums and send the whole surplus to the highest current rate.
+The debt solve takes 10 to 26 seconds on the development machine, depending on load. Read the figures on the "guaranteed" line like this: `tightest 500000 at 1` is the lowest the cash reserve gets along the guaranteed line (5,000.00, in month 1), and the first move is to pay the minimums and send the whole surplus to the highest current rate.
 
 ## The three readings
 
@@ -174,8 +268,8 @@ A second shipped domain is `domains/clinic-power.v1.json`. A fuller field by fie
 The full list, with measurements and the decisions taken while building, is in `.kiro/specs/boundwise/engine-notes.md`. The ones to know before relying on a result:
 
 - **The guarantee holds for the shipped domain files and for files that use direct comparisons only.** A direct comparison is a bucketed field read at the start of a step and compared with a constant. Bucket boundaries are placed only where a bucketed field is read directly and compared with a constant. Three cases escape, and the loader accepts all three: a comparison made after an earlier statement in the same step has written that field, a comparison against a value that depends on the state, and a comparison of a derived value such as `cash + x`. For a domain that has one, "at most N, guaranteed" is not proved by the table. The shipped file has none that matter. This is the first weakness in `engine-notes.md`.
-- **Bucketing assumes monotonicity.** More of a rounded-down field, or less of a rounded-up one, is assumed never to be worse for you. Nothing proves it. The property that the guaranteed reading is never better than the typical reading is meant to be the empirical check. As built it runs on generated games with no bucketing. A separate property, `bucketed-never-beats-exact`, checks bucketing on the second shipped file through the real loader and compiler. The debt file is not covered, because one solve takes 12 to 26 seconds.
-- **The solve is slow.** The shipped example takes 12 to 14 seconds on the development machine for a table of 562,988 states, and a browser worker is expected to be two to three times slower. The three sample scenarios are meant to ship precomputed so a first click does not wait. Any other position needs the progress indicator.
+- **Bucketing assumes monotonicity.** More of a rounded-down field, or less of a rounded-up one, is assumed never to be worse for you. Nothing proves it. The property that the guaranteed reading is never better than the typical reading is meant to be the empirical check. As built it runs on generated games with no bucketing. A separate property, `bucketed-never-beats-exact`, checks bucketing on the second shipped file through the real loader and compiler. The debt file is not covered, because one solve takes 10 to 26 seconds.
+- **The solve is slow.** The shipped debt example takes 10 to 26 seconds on the development machine for a table of 562,988 states, and a browser worker is expected to be two to three times slower. The three sample scenarios are meant to ship precomputed so a first click does not wait. Any other position needs the progress indicator.
 - **The inverse solver is out of scope.** Asking "what is the smallest change that would make a guarantee exist" needs several full solves per answer, which at 12 to 14 seconds each is not interactive. The `adjustable` block is read and checked by the loader, but nothing searches it.
 - **The expression compiler uses `new Function`.** Domain text is never interpolated into the generated code, but a strict Content Security Policy would need `unsafe-eval`.
 - **Expressions are checked against a probe position with one item per list.** A fault that appears only with two or more items is caught at compile time, not at load time.
